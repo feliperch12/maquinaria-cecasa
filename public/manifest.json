@@ -1,0 +1,23 @@
+{
+  "name": "Maquinaria CECASA",
+  "short_name": "Maquinaria",
+  "description": "Control de flotilla, combustible, seguros, gastos y mantenimiento — Ecosistema CECASA",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#0B0F19",
+  "background_color": "#0B0F19",
+  "icons": [
+    {
+      "src": "/logo-cecasa-c.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo-cecasa-c.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

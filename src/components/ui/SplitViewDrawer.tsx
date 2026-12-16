@@ -1,0 +1,70 @@
+import type { ReactNode } from 'react';
+import { X } from 'lucide-react';
+
+/**
+ * Clase reutilizable para filas activas de tabla sincronizadas con SplitViewDrawer (barra izquierda 4px).
+ */
+export const SPLIT_VIEW_ACTIVE_ROW_CLASS =
+  'border-l-4 border-l-[#003557] bg-[#EDF4F8] dark:border-l-[#1E7A9E] dark:bg-[#192234]';
+
+export interface SplitViewDrawerProps {
+  open: boolean;
+  title: string;
+  subtitle?: string;
+  badges?: ReactNode;
+  headerActions?: ReactNode;
+  onClose?: () => void;
+  children: ReactNode;
+  className?: string;
+}
+
+export function SplitViewDrawer({
+  open,
+  title,
+  subtitle,
+  badges,
+  headerActions,
+  onClose,
+  children,
+  className = '',
+}: SplitViewDrawerProps): React.JSX.Element | null {
+  if (!open) {
+    return null;
+  }
+
+  return (
+    <aside
+      aria-label={title}
+      className={`flex w-full shrink-0 flex-col gap-4 rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] p-4 xl:w-[440px] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826] ${className}`}
+    >
+      <div className="flex items-start justify-between gap-3 border-b border-[rgba(0,53,87,0.12)] pb-3 dark:border-[rgba(255,255,255,0.08)]">
+        <div className="min-w-0 flex-1">
+          {badges ? <div className="mb-1.5 flex flex-wrap items-center gap-1.5">{badges}</div> : null}
+          <h2 className="truncate text-base font-semibold text-[#26292B] dark:text-[#F1F5F9]">
+            {title}
+          </h2>
+          {subtitle ? (
+            <p className="mt-0.5 text-xs tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+              {subtitle}
+            </p>
+          ) : null}
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {headerActions}
+          {onClose ? (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Cerrar panel de detalle"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#EDF4F8] text-[#58595B] transition-colors hover:text-[#26292B] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-4">{children}</div>
+    </aside>
+  );
+}

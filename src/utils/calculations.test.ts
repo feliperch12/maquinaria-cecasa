@@ -1,0 +1,397 @@
+import { describe, expect, it } from 'vitest';
+import type {
+  Chofer,
+  RegistroCombustible,
+  RegistroGasto,
+  RegistroMantenimiento,
+  Seguro,
+  Unidad,
+} from '../types';
+import {
+  calcBudgetDeviations,
+  calcFuelMetrics,
+  calcMonthlyPivot,
+  calcReminders,
+  calcUnitTcoSummary,
+  getPeriodRange,
+  sortChronologicallyDesc,
+} from './calculations';
+
+const refDate = new Date(2026, 11, 16); // 2026-12-16
+
+const sampleUnits: Unidad[] = [
+  {
+    ID_Unidad: 'U-01',
+    Codigo: 'A-06',
+    Modelo: 'JETTA BLANCO',
+    Fecha: '2022-03-10',
+    Valor_Adquisicion: 380000,
+    Razon_Social: 'CEC',
+    Descripcion: 'Sedán supervisión',
+    Placas: 'FTR-412-A',
+    No_Serie: '3VW2B7AJ9NM012345',
+    Area: 'Proyectos',
+    Tipo_Unidad: 'Ligera',
+    ID_Chofer: 'CH-01',
+    Tipo_Combustible: 'Gasolina Magna',
+    Km_Inicial: 12000,
+    Km_Actual: 68500,
+    Valor_Mercado: 265000,
+    Activo: true,
+    Presupuesto: 1500,
+    Factura: 'FAC-1001',
+  },
+  {
+    ID_Unidad: 'U-02',
+    Codigo: 'M-22',
+    Modelo: 'RETROEXCAVADORA 310SL',
+    Fecha: '2021-03-15',
+    Valor_Adquisicion: 1850000,
+    Razon_Social: 'CEC',
+    Descripcion: 'Retroexcavadora John Deere 310SL',
+    Placas: 'N/A',
+    No_Serie: '1T0310SLKHE318492',
+    Area: 'Urbanización',
+    Tipo_Unidad: 'Pesada',
+    ID_Chofer: 'CH-02',
+    Tipo_Combustible: 'Diésel',
+    Km_Inicial: 500,
+    Km_Actual: 4280,
+    Valor_Mercado: 0,
+    Activo: true,
+    Presupuesto: 4500,
+    Factura: 'FAC-1002',
+  },
+  {
+    ID_Unidad: 'U-03',
+    Codigo: 'V-11',
+    Modelo: 'TRACTOCAMIÓN T800',
+    Fecha: '2020-06-01',
+    Valor_Adquisicion: 2100000,
+    Razon_Social: 'IMP',
+    Descripcion: 'Kenworth T800',
+    Placas: 'JX-8812-B',
+    No_Serie: '1XKDPB9X9LJ401928',
+    Area: 'Maquinaria',
+    Tipo_Unidad: 'Camiones',
+    ID_Chofer: 'CH-03',
+    Tipo_Combustible: 'Diésel',
+    Km_Inicial: 80000,
+    Km_Actual: 195000,
+    Valor_Mercado: 0,
+    Activo: true,
+    Presupuesto: 6000,
+    Factura: 'FAC-1003',
+  },
+];
+
+describe('getPeriodRange', () => {
+  it('computes 3M range from Oct to Dec 2026 with chronological month keys', () => {
+    const range = getPeriodRange('3M', refDate);
+    expect(range.months).toEqual(['2026-10', '2026-11', '2026-12']);
+    expect(range.start.getFullYear()).toBe(2026);
+    expect(range.start.getMonth()).toBe(9);
+    expect(range.start.getDate()).toBe(1);
+    expect(range.weeks).toBe(11);
+  });
+
+  it('computes 18M range spanning 2025 and 2026 chronologically', () => {
+    const range = getPeriodRange('18M', refDate);
+    expect(range.months).toHaveLength(18);
+    expect(range.months[0]).toBe('2025-07');
+    expect(range.months[17]).toBe('2026-12');
+  });
+});
+
+describe('calcFuelMetrics', () => {
+  it('calculates importe, recorrido and rendimiento cleanly', () => {
+    const result = calcFuelMetrics({
+      Litros: 40,
+      Precio: 23.5,
+      Km_Actual: 68500,
+      Km_Anterior: 68100,
+    });
+    expect(result.importe).toBe(940);
+    expect(result.recorrido).toBe(400);
+    expect(result.rendimiento).toBe(10);
+  });
+
+  it('handles Km_Actual === 0 and Litros === 0 without NaN or Infinity', () => {
+    const zeroKm = calcFuelMetrics({
+      Litros: 50,
+      Precio: 25,
+      Km_Actual: 0,
+      Km_Anterior: 1200,
+    });
+    expect(zeroKm.importe).toBe(1250);
+    expect(zeroKm.recorrido).toBe(0);
+    expect(zeroKm.rendimiento).toBeNull();
+
+    const zeroLiters = calcFuelMetrics({
+      Litros: 0,
+      Precio: 25,
+      Km_Actual: 1500,
+      Km_Anterior: 1200,
+    });
+    expect(zeroLiters.importe).toBe(0);
+    expect(zeroLiters.recorrido).toBe(300);
+    expect(zeroLiters.rendimiento).toBeNull();
+  });
+});
+
+describe('calcUnitTcoSummary', () => {
+  it('uses Valor_Mercado > 10 else Valor_Adquisicion > 10, classifies semaphores and groups totals', () => {
+    const range = getPeriodRange('3M', refDate);
+    const fuel: RegistroCombustible[] = [
+      {
+        ID_Registro: 'FC-1',
+        Fecha: '2026-11-10',
+        Folio_Nota: 'F-1',
+        ID_Unidad: 'U-01',
+        ID_Chofer: 'CH-01',
+        Litros: 1000,
+        Precio: 25,
+        Km_Actual: 68500,
+        Km_Anterior: 67500,
+      },
+      {
+        ID_Registro: 'FC-2',
+        Fecha: '2026-11-15',
+        Folio_Nota: 'F-2',
+        ID_Unidad: 'U-02',
+        ID_Chofer: 'CH-02',
+        Litros: 10000,
+        Precio: 80,
+        Km_Actual: 4280,
+        Km_Anterior: 4100,
+      },
+    ];
+    const gastos: RegistroGasto[] = [
+      {
+        ID_Registro: 'G-1',
+        Fecha: '2026-10-20',
+        ID_Unidad: 'U-01',
+        Proveedor: 'Taller Sur',
+        Tipo: 'Servicios',
+        Documento: 'Factura',
+        Folio_Documento: 'FAC-1',
+        Descripcion: 'Afinación',
+        Importe: 75000,
+      },
+      {
+        ID_Registro: 'G-2',
+        Fecha: '2026-12-01',
+        ID_Unidad: 'U-02',
+        Proveedor: 'Hidráulica Bajío',
+        Tipo: 'Reparaciones',
+        Documento: 'Factura',
+        Folio_Documento: 'FAC-2',
+        Descripcion: 'Reparación mayor',
+        Importe: 300000,
+      },
+    ];
+    const seguros: Seguro[] = [
+      {
+        ID_Seguro: 'S-1',
+        ID_Unidad: 'U-01',
+        Aseguradora: 'Qualitas',
+        Tipo_Seguro: 'Amplia',
+        Poliza: 'Q-1',
+        Fecha_Pago: '2026-06-01',
+        Tipo_Vigencia: 'Anual',
+        Vigencia: '2027-06-01',
+        Compañia: 'CEC',
+        Encargado: 'Felipe Rivera',
+        Telefono: '3121000000',
+        Costo: 15000,
+        Telefono_Emergencia: '8008002880',
+        Tipo_Cobertura: 'Responsabilidad Civil',
+        Poliza_Archivo: 'q1.pdf',
+      },
+    ];
+
+    const summary = calcUnitTcoSummary(sampleUnits, fuel, gastos, seguros, range);
+    expect(summary.groups).toHaveLength(3);
+
+    const u1 = summary.rows.find((r) => r.unidad.ID_Unidad === 'U-01');
+    expect(u1?.valuacionBase).toBe(265000);
+    expect(u1?.totalAcumulado).toBe(115000); // 25000 + 75000 + 15000 = 115000 -> 43.4%
+    expect(u1?.semaforo).toBe('Revisar');
+
+    const u2 = summary.rows.find((r) => r.unidad.ID_Unidad === 'U-02');
+    expect(u2?.valuacionBase).toBe(1850000);
+    expect(u2?.totalAcumulado).toBe(1100000); // 800000 + 300000 -> 59.5%
+    expect(u2?.semaforo).toBe('Evaluar Renovación');
+
+    const u3 = summary.rows.find((r) => r.unidad.ID_Unidad === 'U-03');
+    expect(u3?.totalAcumulado).toBe(0);
+    expect(u3?.semaforo).toBe('Conservar');
+
+    expect(summary.grandTotalAcumulado).toBe(1215000);
+  });
+
+  it('marks units without market or acquisition value > 10 as Sin valuar', () => {
+    const noValUnit: Unidad = {
+      ...sampleUnits[0],
+      ID_Unidad: 'U-99',
+      Valor_Mercado: 5,
+      Valor_Adquisicion: 0,
+    };
+    const range = getPeriodRange('3M', refDate);
+    const summary = calcUnitTcoSummary([noValUnit], [], [], [], range);
+    expect(summary.rows[0].valuacionBase).toBe(0);
+    expect(summary.rows[0].ratioGastoValor).toBeNull();
+    expect(summary.rows[0].semaforo).toBe('Sin valuar');
+  });
+});
+
+describe('calcMonthlyPivot', () => {
+  it('builds chronologically ordered columns, averages, subtotals and grand total', () => {
+    const range = getPeriodRange('3M', refDate);
+    const fuel: RegistroCombustible[] = [
+      {
+        ID_Registro: 'FC-1',
+        Fecha: '2026-10-12',
+        Folio_Nota: 'N-1',
+        ID_Unidad: 'U-01',
+        ID_Chofer: 'CH-01',
+        Litros: 40,
+        Precio: 25,
+        Km_Actual: 67500,
+        Km_Anterior: 67100,
+      },
+      {
+        ID_Registro: 'FC-2',
+        Fecha: '2026-12-05',
+        Folio_Nota: 'N-2',
+        ID_Unidad: 'U-01',
+        ID_Chofer: 'CH-01',
+        Litros: 80,
+        Precio: 25,
+        Km_Actual: 68500,
+        Km_Anterior: 67500,
+      },
+    ];
+
+    const pivot = calcMonthlyPivot(sampleUnits, fuel, [], range, 'combustible');
+    expect(pivot.months).toEqual(['2026-10', '2026-11', '2026-12']);
+    expect(pivot.grandTotalByMonth['2026-10']).toBe(1000);
+    expect(pivot.grandTotalByMonth['2026-11']).toBe(0);
+    expect(pivot.grandTotalByMonth['2026-12']).toBe(2000);
+    expect(pivot.grandTotal).toBe(3000);
+    expect(pivot.grandTotalPromedioMensual).toBe(1000);
+  });
+});
+
+describe('calcBudgetDeviations', () => {
+  it('prorates weekly budget by period weeks and sorts by highest deviation', () => {
+    const range = getPeriodRange('3M', refDate); // 11 weeks
+    const fuel: RegistroCombustible[] = [
+      {
+        ID_Registro: 'FC-1',
+        Fecha: '2026-11-01',
+        Folio_Nota: 'N-1',
+        ID_Unidad: 'U-01',
+        ID_Chofer: 'CH-01',
+        Litros: 1000,
+        Precio: 22,
+        Km_Actual: 68500,
+        Km_Anterior: 67500,
+      },
+    ];
+
+    const deviations = calcBudgetDeviations(sampleUnits, fuel, range);
+    expect(deviations[0].unidad.ID_Unidad).toBe('U-01');
+    expect(deviations[0].presupuestoPeriodo).toBe(16500); // 1500 * 11
+    expect(deviations[0].importePeriodo).toBe(22000);
+    expect(deviations[0].desviacionMXN).toBe(5500);
+    expect(deviations[0].semaforo).toBe('Excedido');
+  });
+});
+
+describe('calcReminders and sortChronologicallyDesc', () => {
+  it('detects expired/upcoming licenses, policies, uninsured units and preventive maintenance', () => {
+    const choferes: Chofer[] = [
+      {
+        ID_Chofer: 'CH-01',
+        Nombre_Completo: 'Juan Pérez',
+        Fecha_Nacimiento: '1988-04-10',
+        Domicilio: 'Colima, Col.',
+        Fecha_Licencia: '2026-11-20', // vencida (-26d)
+        Tipo_Licencia: 'Tipo B',
+        Tipo_Sangre: 'O+',
+        Telefono: '3121112233',
+        Area: 'Proyectos',
+        Licencia: 'LIC-01',
+      },
+      {
+        ID_Chofer: 'CH-02',
+        Nombre_Completo: 'Carlos Ruiz',
+        Fecha_Nacimiento: '1990-02-14',
+        Domicilio: 'Villa de Álvarez',
+        Fecha_Licencia: '2027-01-15', // próxima (+30d)
+        Tipo_Licencia: 'Tipo C',
+        Tipo_Sangre: 'A+',
+        Telefono: '3124445566',
+        Area: 'Urbanización',
+        Licencia: 'LIC-02',
+      },
+    ];
+
+    const seguros: Seguro[] = [
+      {
+        ID_Seguro: 'S-1',
+        ID_Unidad: 'U-01',
+        Aseguradora: 'Qualitas',
+        Tipo_Seguro: 'Amplia',
+        Poliza: 'Q-2026-01',
+        Fecha_Pago: '2026-01-10',
+        Tipo_Vigencia: 'Anual',
+        Vigencia: '2027-01-10', // próxima (+25d)
+        Compañia: 'CEC',
+        Encargado: 'Felipe Rivera',
+        Telefono: '3121000000',
+        Costo: 14500,
+        Telefono_Emergencia: '8008002880',
+        Tipo_Cobertura: 'Responsabilidad Civil',
+        Poliza_Archivo: 'q1.pdf',
+      },
+    ];
+
+    const mantenimientos: RegistroMantenimiento[] = [
+      {
+        ID_Registro: 'M-1',
+        Fecha: '2026-04-01', // > 6 meses al 2026-12-16
+        ID_Unidad: 'U-01',
+        Folio: 'MNT-01',
+        Km_Actual: 57000, // +11,500 km desde 57,000 hasta 68,500
+        Tipo_Mantenimiento: 'Preventivo',
+        Descripcion: 'Servicio 60k',
+        Taller: 'Taller CECASA',
+        Factura: 'FAC-M1',
+      },
+    ];
+
+    const reminders = calcReminders(choferes, seguros, sampleUnits, mantenimientos, refDate);
+    expect(reminders.licencias).toHaveLength(2);
+    expect(reminders.licencias[0].severidad).toBe('vencida');
+    expect(reminders.licencias[1].severidad).toBe('proxima');
+
+    expect(reminders.polizas).toHaveLength(1);
+    expect(reminders.unidadesSinPolizaCount).toBe(2); // U-02 y U-03 activas sin póliza
+
+    expect(reminders.mantenimientos).toHaveLength(2); // U-01 (>6m & >10k km) y U-03 (sin preventivo previo y >10k km desde inicial)
+    expect(reminders.alertas[0].severidad).toBe('vencida');
+  });
+
+  it('sorts items chronologically descending regardless of month name', () => {
+    const items = [
+      { id: 1, Fecha: '2026-02-10' },
+      { id: 2, Fecha: '2026-12-01' },
+      { id: 3, Fecha: '2025-11-30' },
+      { id: 4, Fecha: '2026-04-15' },
+    ];
+    const sorted = sortChronologicallyDesc(items);
+    expect(sorted.map((i) => i.id)).toEqual([2, 4, 1, 3]);
+  });
+});

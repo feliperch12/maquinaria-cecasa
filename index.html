@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0B0F19" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/png" href="/logo-cecasa-c.png" />
+    <title>Maquinaria CECASA — Flotilla y Mantenimiento</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var p = new URLSearchParams(window.location.search);
+          var q = p.get('theme');
+          var m = q === 'dark' || q === 'light' ? q : localStorage.getItem('cecasa_theme');
+          if (q === 'dark' || q === 'light') {
+            localStorage.setItem('cecasa_theme', q);
+            p.delete('theme');
+            var s = p.toString();
+            history.replaceState(null, '', window.location.pathname + (s ? '?' + s : '') + window.location.hash);
+          }
+          var d = m !== 'light';
+          var r = document.documentElement;
+          if (d) {
+            r.classList.add('dark');
+          } else {
+            r.classList.remove('dark');
+          }
+          r.style.colorScheme = d ? 'dark' : 'light';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute('content', d ? '#0B0F19' : '#003557');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F6F9FB] text-[#26292B] antialiased dark:bg-[#0B0F19] dark:text-[#F1F5F9]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
