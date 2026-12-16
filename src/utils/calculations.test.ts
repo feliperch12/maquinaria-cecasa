@@ -8,12 +8,15 @@ import type {
   Unidad,
 } from '../types';
 import {
+  calcAnnualizedInsurance,
   calcBudgetDeviations,
   calcFuelMetrics,
   calcMonthlyPivot,
+  calcProratedInsurance,
   calcReminders,
   calcUnitTcoSummary,
   getPeriodRange,
+  getPolizaStatusInfo,
   sortChronologicallyDesc,
 } from './calculations';
 
@@ -215,7 +218,9 @@ describe('calcUnitTcoSummary', () => {
 
     const u1 = summary.rows.find((r) => r.unidad.ID_Unidad === 'U-01');
     expect(u1?.valuacionBase).toBe(265000);
-    expect(u1?.totalAcumulado).toBe(115000); // 25000 + 75000 + 15000 = 115000 -> 43.4%
+    expect(u1?.costoSeguroAnual).toBe(15000);
+    expect(u1?.costoSeguroPeriodo).toBe(3750); // 15000 * 3/12
+    expect(u1?.totalAcumulado).toBe(103750); // 25000 + 75000 + 3750 = 103750 -> 39.2%
     expect(u1?.semaforo).toBe('Revisar');
 
     const u2 = summary.rows.find((r) => r.unidad.ID_Unidad === 'U-02');
@@ -227,7 +232,51 @@ describe('calcUnitTcoSummary', () => {
     expect(u3?.totalAcumulado).toBe(0);
     expect(u3?.semaforo).toBe('Conservar');
 
-    expect(summary.grandTotalAcumulado).toBe(1215000);
+    expect(summary.grandTotalAcumulado).toBe(1203750);
+  });
+
+  it('annualizes insurance by Tipo_Vigencia and prorates to selected TCO horizon (1M, 3M, 6M, 12M, 18M)', () => {
+    const semestralSeguro: Seguro = {
+      ID_Seguro: 'S-SEM',
+      ID_Unidad: 'U-01',
+      Aseguradora: 'Qualitas',
+      Tipo_Seguro: 'Amplia',
+      Poliza: 'Q-SEM',
+      Fecha_Pago: '2026-11-13',
+      Tipo_Vigencia: 'Semestral',
+      Vigencia: '2027-05-13',
+      Compañia: 'CEC',
+      Encargado: 'Felipe Rivera',
+      Telefono: '3121000000',
+      Costo: 6000,
+      Telefono_Emergencia: '8008002880',
+      Tipo_Cobertura: 'Amplia',
+      Poliza_Archivo: '',
+    };
+
+    const annualized = calcAnnualizedInsurance(semestralSeguro);
+    expect(annualized).toBe(12000);
+    expect(calcProratedInsurance(annualized, '1M')).toBe(1000);
+    expect(calcProratedInsurance(annualized, '3M')).toBe(3000);
+    expect(calcProratedInsurance(annualized, '6M')).toBe(6000);
+    expect(calcProratedInsurance(annualized, '12M')).toBe(12000);
+    expect(calcProratedInsurance(annualized, '18M')).toBe(18000);
+
+    expect(calcAnnualizedInsurance({ Costo: 3000, Tipo_Vigencia: 'Trimestral' })).toBe(12000);
+    expect(calcAnnualizedInsurance({ Costo: 2000, Tipo_Vigencia: 'Bimestral' })).toBe(12000);
+    expect(calcAnnualizedInsurance({ Costo: 1000, Tipo_Vigencia: 'Mensual' })).toBe(12000);
+
+    const summary6M = calcUnitTcoSummary(
+      [sampleUnits[0]],
+      [],
+      [],
+      [semestralSeguro],
+      getPeriodRange('6M', refDate),
+    );
+    expect(summary6M.rows[0].costoSeguroAnual).toBe(12000);
+    expect(summary6M.rows[0].costoSeguroPeriodo).toBe(6000);
+    expect(summary6M.grandTotalSeguros).toBe(6000);
+    expect(summary6M.grandTotalAcumulado).toBe(6000);
   });
 
   it('marks units without market or acquisition value > 10 as Sin valuar', () => {
@@ -382,6 +431,44 @@ describe('calcReminders and sortChronologicallyDesc', () => {
 
     expect(reminders.mantenimientos).toHaveLength(2); // U-01 (>6m & >10k km) y U-03 (sin preventivo previo y >10k km desde inicial)
     expect(reminders.alertas[0].severidad).toBe('vencida');
+  });
+
+  it('evaluates policy status strictly against Vigencia (never Fecha_Pago) and derives fallback when Vigencia is empty', () => {
+    const paidRecentValidUntilMay: Seguro = {
+      ID_Seguro: 'S-NOV',
+      ID_Unidad: 'U-01',
+      Aseguradora: 'GNP',
+      Tipo_Seguro: 'Amplia',
+      Poliza: 'GNP-2026-11',
+      Fecha_Pago: '2026-11-13',
+      Tipo_Vigencia: 'Semestral',
+      Vigencia: '2027-05-13',
+      Compañia: 'CEC',
+      Encargado: 'Felipe Rivera',
+      Telefono: '',
+      Costo: 8500,
+      Telefono_Emergencia: '',
+      Tipo_Cobertura: 'Responsabilidad Civil',
+      Poliza_Archivo: '',
+    };
+
+    const statusInfo = getPolizaStatusInfo(paidRecentValidUntilMay, refDate);
+    expect(statusInfo.status).toBe('Vigente');
+    expect(statusInfo.diasRestantes).toBe(148);
+    expect(statusInfo.fechaVigencia).toBe('2027-05-13');
+
+    const reminders = calcReminders([], [paidRecentValidUntilMay], [sampleUnits[0]], [], refDate);
+    expect(reminders.polizas).toHaveLength(0);
+
+    const missingVigencia: Seguro = {
+      ...paidRecentValidUntilMay,
+      ID_Seguro: 'S-DERIVED',
+      Vigencia: '',
+    };
+    const derivedStatus = getPolizaStatusInfo(missingVigencia, refDate);
+    expect(derivedStatus.status).toBe('Vigente');
+    expect(derivedStatus.diasRestantes).toBe(148);
+    expect(derivedStatus.fechaVigencia).toBe('2027-05-13');
   });
 
   it('sorts items chronologically descending regardless of month name', () => {

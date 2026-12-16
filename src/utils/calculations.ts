@@ -27,12 +27,21 @@ export interface FuelMetrics {
 
 export type TcoSemaforo = 'Conservar' | 'Revisar' | 'Evaluar Renovación' | 'Sin valuar';
 
+export type PolizaStatus = 'Vigente' | 'Próxima <60d' | 'Vencida' | 'Sin póliza';
+
+export interface PolizaStatusInfo {
+  status: PolizaStatus;
+  diasRestantes: number | null;
+  fechaVigencia: string;
+}
+
 export interface UnitTcoRow {
   unidad: Unidad;
   valuacionBase: number;
   gastoCombustible: number;
   gastoReparaciones: number;
   costoSeguroAnual: number;
+  costoSeguroPeriodo: number;
   totalAcumulado: number;
   ratioGastoValor: number | null;
   semaforo: TcoSemaforo;
@@ -134,6 +143,14 @@ const VIGENCIA_ANNUAL_FACTOR: Record<TipoVigencia, number> = {
   Trimestral: 4,
   Bimestral: 6,
   Mensual: 12,
+};
+
+const VIGENCIA_MONTHS: Record<TipoVigencia, number> = {
+  Anual: 12,
+  Semestral: 6,
+  Trimestral: 3,
+  Bimestral: 2,
+  Mensual: 1,
 };
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -284,6 +301,90 @@ function resolveTcoSemaforo(valuacionBase: number, ratio: number | null): TcoSem
   return 'Evaluar Renovación';
 }
 
+export function calcAnnualizedInsurance(
+  seguro: Pick<Seguro, 'Costo' | 'Tipo_Vigencia'>,
+): number {
+  const costo = Number.isFinite(seguro.Costo) && seguro.Costo > 0 ? seguro.Costo : 0;
+  const factor = VIGENCIA_ANNUAL_FACTOR[seguro.Tipo_Vigencia] ?? 1;
+  return Number((costo * factor).toFixed(2));
+}
+
+export function calcProratedInsurance(
+  annualizedCost: number,
+  horizon: TimeHorizon,
+): number {
+  const safeAnnual = Number.isFinite(annualizedCost) && annualizedCost > 0 ? annualizedCost : 0;
+  const months = HORIZON_MONTHS[horizon] ?? 12;
+  return Number(((safeAnnual * months) / 12).toFixed(2));
+}
+
+export function resolveSeguroExpiryDate(
+  seguro: Pick<Seguro, 'Vigencia' | 'Fecha_Pago' | 'Tipo_Vigencia'>,
+): { date: Date | null; iso: string } {
+  const vigenciaDate = parseIsoDate(seguro.Vigencia);
+  if (vigenciaDate) {
+    return {
+      date: vigenciaDate,
+      iso: toIsoDateString(vigenciaDate),
+    };
+  }
+
+  const fechaPago = parseIsoDate(seguro.Fecha_Pago);
+  if (!fechaPago) {
+    return { date: null, iso: '' };
+  }
+
+  const monthsToAdd = VIGENCIA_MONTHS[seguro.Tipo_Vigencia] ?? 12;
+  const derived = addMonths(fechaPago, monthsToAdd);
+  return {
+    date: derived,
+    iso: toIsoDateString(derived),
+  };
+}
+
+export function getPolizaStatusInfo(
+  seguro: Seguro | undefined,
+  referenceDate: Date = new Date(),
+): PolizaStatusInfo {
+  if (!seguro) {
+    return {
+      status: 'Sin póliza',
+      diasRestantes: null,
+      fechaVigencia: '',
+    };
+  }
+
+  const expiry = resolveSeguroExpiryDate(seguro);
+  if (!expiry.date) {
+    return {
+      status: 'Vigente',
+      diasRestantes: null,
+      fechaVigencia: '',
+    };
+  }
+
+  const dias = diffDays(expiry.date, referenceDate);
+  if (dias < 0) {
+    return {
+      status: 'Vencida',
+      diasRestantes: dias,
+      fechaVigencia: expiry.iso,
+    };
+  }
+  if (dias <= 60) {
+    return {
+      status: 'Próxima <60d',
+      diasRestantes: dias,
+      fechaVigencia: expiry.iso,
+    };
+  }
+  return {
+    status: 'Vigente',
+    diasRestantes: dias,
+    fechaVigencia: expiry.iso,
+  };
+}
+
 export function calcUnitTcoSummary(
   unidades: readonly Unidad[],
   combustible: readonly RegistroCombustible[],
@@ -311,9 +412,7 @@ export function calcUnitTcoSummary(
 
   const insuranceByUnit = new Map<string, number>();
   for (const seguro of seguros) {
-    const costo = Number.isFinite(seguro.Costo) && seguro.Costo > 0 ? seguro.Costo : 0;
-    const factor = VIGENCIA_ANNUAL_FACTOR[seguro.Tipo_Vigencia] ?? 1;
-    const annualized = costo * factor;
+    const annualized = calcAnnualizedInsurance(seguro);
     insuranceByUnit.set(
       seguro.ID_Unidad,
       (insuranceByUnit.get(seguro.ID_Unidad) ?? 0) + annualized,
@@ -338,8 +437,9 @@ export function calcUnitTcoSummary(
       const gastoCombustible = Number((fuelByUnit.get(unidad.ID_Unidad) ?? 0).toFixed(2));
       const gastoReparaciones = Number((expensesByUnit.get(unidad.ID_Unidad) ?? 0).toFixed(2));
       const costoSeguroAnual = Number((insuranceByUnit.get(unidad.ID_Unidad) ?? 0).toFixed(2));
+      const costoSeguroPeriodo = calcProratedInsurance(costoSeguroAnual, range.horizon);
       const totalAcumulado = Number(
-        (gastoCombustible + gastoReparaciones + costoSeguroAnual).toFixed(2),
+        (gastoCombustible + gastoReparaciones + costoSeguroPeriodo).toFixed(2),
       );
       const ratioGastoValor =
         valuacionBase > 0
@@ -353,6 +453,7 @@ export function calcUnitTcoSummary(
         gastoCombustible,
         gastoReparaciones,
         costoSeguroAnual,
+        costoSeguroPeriodo,
         totalAcumulado,
         ratioGastoValor,
         semaforo,
@@ -369,7 +470,7 @@ export function calcUnitTcoSummary(
       groupRows.reduce((acc, r) => acc + r.gastoReparaciones, 0).toFixed(2),
     );
     const subtotalSeguros = Number(
-      groupRows.reduce((acc, r) => acc + r.costoSeguroAnual, 0).toFixed(2),
+      groupRows.reduce((acc, r) => acc + r.costoSeguroPeriodo, 0).toFixed(2),
     );
     const subtotalAcumulado = Number(
       (subtotalCombustible + subtotalReparaciones + subtotalSeguros).toFixed(2),
@@ -666,27 +767,12 @@ export function calcReminders(
     const unidad = unitById.get(seguro.ID_Unidad);
     const unitLabel = unidad ? `${unidad.Codigo} ${unidad.Modelo}` : seguro.ID_Unidad;
 
-    const fechaVigencia = parseIsoDate(seguro.Vigencia);
-    const fechaPago = parseIsoDate(seguro.Fecha_Pago);
-
-    let targetDate = fechaVigencia;
-    let targetIso = seguro.Vigencia;
-    let reasonLabel = 'Vigencia póliza';
-
-    if (fechaPago && (!targetDate || fechaPago.getTime() < targetDate.getTime())) {
-      const diasPago = diffDays(fechaPago, ref);
-      if (diasPago <= 60) {
-        targetDate = fechaPago;
-        targetIso = seguro.Fecha_Pago;
-        reasonLabel = 'Pago de póliza';
-      }
-    }
-
-    if (!targetDate) {
+    const expiry = resolveSeguroExpiryDate(seguro);
+    if (!expiry.date) {
       continue;
     }
 
-    const dias = diffDays(targetDate, ref);
+    const dias = diffDays(expiry.date, ref);
     if (dias <= 60) {
       polizas.push({
         id: `pol-${seguro.ID_Seguro}`,
@@ -695,10 +781,10 @@ export function calcReminders(
         titulo: `${unitLabel} · Póliza ${seguro.Poliza}`,
         detalle:
           dias < 0
-            ? `${seguro.Aseguradora} · ${reasonLabel} vencida hace ${Math.abs(dias)} días`
-            : `${seguro.Aseguradora} · ${reasonLabel} en ${dias} días`,
+            ? `${seguro.Aseguradora} · Vigencia póliza vencida hace ${Math.abs(dias)} días`
+            : `${seguro.Aseguradora} · Vigencia póliza en ${dias} días`,
         diasRestantes: dias,
-        fechaObjetivo: targetIso,
+        fechaObjetivo: expiry.iso,
         entidadId: seguro.ID_Seguro,
       });
     }

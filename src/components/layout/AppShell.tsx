@@ -102,18 +102,18 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
       : 'local';
 
   return (
-    <div className="flex min-h-screen bg-[#F6F9FB] text-[#26292B] dark:bg-[#0B0F19] dark:text-[#F1F5F9]">
+    <div className="flex min-h-screen overflow-x-hidden bg-[#F6F9FB] text-[#26292B] dark:bg-[#0B0F19] dark:text-[#F1F5F9]">
       {/* SIDEBAR FIJA */}
       <aside
         aria-label="Barra lateral de navegación"
         className={`sticky top-0 flex h-screen shrink-0 flex-col justify-between border-r border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] transition-[width] duration-150 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826] ${
-          collapsed ? 'w-[72px]' : 'w-[240px]'
+          collapsed ? 'w-[72px]' : 'w-64'
         }`}
       >
         <div className="flex min-h-0 flex-col">
           {/* Marca */}
           <div
-            className={`flex h-16 items-center border-b border-[rgba(0,53,87,0.12)] px-4 dark:border-[rgba(255,255,255,0.08)] ${
+            className={`flex h-16 items-center border-b border-[rgba(0,53,87,0.12)] px-3.5 dark:border-[rgba(255,255,255,0.08)] ${
               collapsed ? 'justify-center' : 'justify-between gap-2'
             }`}
           >
@@ -125,17 +125,17 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
               />
             ) : (
               <>
-                <div className="flex min-w-0 items-center gap-2.5">
+                <div className="flex min-w-0 items-center gap-2">
                   <img
                     src="/logo-cecasa-c.png"
                     alt="Logotipo CECASA"
-                    className="h-8 w-8 shrink-0 object-contain"
+                    className="h-7 w-7 shrink-0 object-contain"
                   />
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold leading-tight text-[#003557] dark:text-[#F1F5F9]">
+                    <p className="whitespace-nowrap text-[13px] font-semibold leading-tight text-[#003557] dark:text-[#F1F5F9]">
                       Maquinaria CECASA
                     </p>
-                    <p className="truncate text-[10px] font-semibold uppercase tracking-[0.06em] text-[#58595B] dark:text-[#94A3B8]">
+                    <p className="whitespace-nowrap text-[9.5px] font-semibold uppercase tracking-[0.04em] text-[#58595B] dark:text-[#94A3B8]">
                       FLOTILLA Y MANTENIMIENTO
                     </p>
                   </div>
@@ -390,7 +390,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
           }
         />
 
-        <main className="flex-1 overflow-y-auto p-6">{children}</main>
+        <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-6">{children}</main>
       </div>
 
       <ChangePinModal

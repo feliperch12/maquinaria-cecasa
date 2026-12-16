@@ -35,7 +35,7 @@ export function SplitViewDrawer({
   return (
     <aside
       aria-label={title}
-      className={`flex w-full shrink-0 flex-col gap-4 rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] p-4 xl:w-[440px] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826] ${className}`}
+      className={`flex w-full min-w-0 max-w-full shrink-0 flex-col gap-4 overflow-hidden rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] p-4 xl:w-[440px] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826] ${className}`}
     >
       <div className="flex items-start justify-between gap-3 border-b border-[rgba(0,53,87,0.12)] pb-3 dark:border-[rgba(255,255,255,0.08)]">
         <div className="min-w-0 flex-1">
@@ -44,7 +44,7 @@ export function SplitViewDrawer({
             {title}
           </h2>
           {subtitle ? (
-            <p className="mt-0.5 text-xs tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+            <p className="mt-0.5 break-words text-xs tabular-nums text-[#58595B] dark:text-[#94A3B8]">
               {subtitle}
             </p>
           ) : null}
@@ -64,7 +64,7 @@ export function SplitViewDrawer({
         </div>
       </div>
 
-      <div className="flex flex-col gap-4">{children}</div>
+      <div className="flex min-w-0 flex-col gap-4 break-words">{children}</div>
     </aside>
   );
 }

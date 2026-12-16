@@ -19,6 +19,7 @@ import {
   ChoferModal,
   UsuarioModal,
 } from '../components/modals';
+import { AttachmentBadge } from '../components/ui/AttachmentBadge';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { EmptyState } from '../components/ui/EmptyState';
 import {
@@ -48,6 +49,7 @@ import {
 } from '../utils/calculations';
 import {
   formatCurrencyExactMXN,
+  formatDisplayText,
   formatLiters,
   formatNumber,
   formatShortDate,
@@ -599,7 +601,7 @@ export function AdministracionPage(): React.JSX.Element {
   );
 
   return (
-    <div className="flex flex-col gap-5 font-sans">
+    <div className="flex min-w-0 flex-col gap-5 overflow-x-hidden font-sans">
       {/* Cabecera */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -788,15 +790,15 @@ export function AdministracionPage(): React.JSX.Element {
                                 {chofer.Nombre_Completo}
                               </div>
                               <div className="text-[11px] tabular-nums text-[#58595B] dark:text-[#94A3B8]">
-                                {chofer.ID_Chofer} · {chofer.Telefono || 'Sin teléfono'}
+                                {chofer.ID_Chofer} · {formatDisplayText(chofer.Telefono, 'Sin teléfono')}
                               </div>
                             </td>
                             <td className="px-4 py-3 text-[#26292B] dark:text-[#F1F5F9]">
-                              {chofer.Area}
+                              {formatDisplayText(chofer.Area)}
                             </td>
                             <td className="px-4 py-3">
                               <div className="font-medium tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
-                                {chofer.Licencia || '—'}
+                                <AttachmentBadge value={chofer.Licencia} urlLabel="Ver licencia" />
                               </div>
                               <div className="text-[11px] text-[#58595B] dark:text-[#94A3B8]">
                                 {chofer.Tipo_Licencia}
@@ -872,21 +874,24 @@ export function AdministracionPage(): React.JSX.Element {
                           {formatShortDate(selectedChoferDetail.chofer.Fecha_Nacimiento)}
                         </dd>
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <dt className="text-[11px] text-[#58595B] dark:text-[#94A3B8]">
                           Teléfono
                         </dt>
-                        <dd className="inline-flex items-center gap-1 font-medium tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
-                          <Phone className="h-3 w-3 text-[#58595B]" aria-hidden="true" />
-                          <span>{selectedChoferDetail.chofer.Telefono || '—'}</span>
+                        <dd className="inline-flex min-w-0 items-center gap-1 break-words font-medium tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
+                          <Phone className="h-3 w-3 shrink-0 text-[#58595B]" aria-hidden="true" />
+                          <span>{formatDisplayText(selectedChoferDetail.chofer.Telefono)}</span>
                         </dd>
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <dt className="text-[11px] text-[#58595B] dark:text-[#94A3B8]">
-                          Número de licencia
+                          Número / archivo licencia
                         </dt>
-                        <dd className="font-medium tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
-                          {selectedChoferDetail.chofer.Licencia || '—'}
+                        <dd className="min-w-0 break-words font-medium tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
+                          <AttachmentBadge
+                            value={selectedChoferDetail.chofer.Licencia}
+                            urlLabel="Ver licencia"
+                          />
                         </dd>
                       </div>
                       <div>
@@ -897,16 +902,18 @@ export function AdministracionPage(): React.JSX.Element {
                           {formatShortDate(selectedChoferDetail.chofer.Fecha_Licencia)}
                         </dd>
                       </div>
-                      <div className="col-span-2">
+                      <div className="col-span-2 min-w-0">
                         <dt className="text-[11px] text-[#58595B] dark:text-[#94A3B8]">
                           Domicilio
                         </dt>
-                        <dd className="inline-flex items-start gap-1 font-medium text-[#26292B] dark:text-[#F1F5F9]">
+                        <dd className="inline-flex min-w-0 items-start gap-1 break-words font-medium text-[#26292B] dark:text-[#F1F5F9]">
                           <MapPin
                             className="mt-0.5 h-3 w-3 shrink-0 text-[#58595B]"
                             aria-hidden="true"
                           />
-                          <span>{selectedChoferDetail.chofer.Domicilio || '—'}</span>
+                          <span className="break-words">
+                            {formatDisplayText(selectedChoferDetail.chofer.Domicilio)}
+                          </span>
                         </dd>
                       </div>
                     </dl>

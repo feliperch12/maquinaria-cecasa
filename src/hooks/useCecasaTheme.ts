@@ -130,13 +130,30 @@ export function useCecasaTheme(): UseCecasaThemeResult {
     }
   }, [theme]);
 
-  const setTheme = useCallback((mode: ThemeMode) => {
-    setThemeState(mode);
+  const persistAndApply = useCallback((next: ThemeMode) => {
+    applyThemeToDocument(next);
+    try {
+      window.localStorage.setItem(CECASA_THEME_STORAGE_KEY, next);
+    } catch {
+      // Ignorar restricciones de escritura en almacenamiento local.
+    }
   }, []);
 
+  const setTheme = useCallback(
+    (mode: ThemeMode) => {
+      persistAndApply(mode);
+      setThemeState(mode);
+    },
+    [persistAndApply],
+  );
+
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  }, []);
+    setThemeState((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      persistAndApply(next);
+      return next;
+    });
+  }, [persistAndApply]);
 
   return {
     theme,

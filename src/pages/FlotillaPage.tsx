@@ -18,6 +18,7 @@ import {
   SeguroModal,
   UnidadModal,
 } from '../components/modals';
+import { AttachmentBadge } from '../components/ui/AttachmentBadge';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { EmptyState } from '../components/ui/EmptyState';
 import {
@@ -39,19 +40,20 @@ import {
 import type { RazonSocial, Seguro, TipoVigencia, Unidad } from '../types';
 import {
   calcFuelMetrics,
+  getPolizaStatusInfo,
   isDateInRange,
-  parseIsoDate,
   sortChronologicallyDesc,
+  type PolizaStatus,
 } from '../utils/calculations';
 import {
   formatCurrencyMXN,
+  formatDisplayText,
   formatKm,
   formatLiters,
   formatNumber,
   formatShortDate,
 } from '../utils/formatters';
 
-type PolizaStatus = 'Vigente' | 'Próxima <60d' | 'Vencida' | 'Sin póliza';
 type UnidadStatusFilter = 'Activa' | 'Inactiva';
 type DrawerTab = 'resumen' | 'combustible' | 'gastos' | 'seguro';
 
@@ -59,8 +61,6 @@ interface FlotillaLocationState {
   focusId?: string;
   tab?: DrawerTab;
 }
-
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 const VIGENCIA_ANNUAL_FACTOR: Record<TipoVigencia, number> = {
   Anual: 1,
@@ -88,53 +88,6 @@ const UNIDAD_STATUS_OPTIONS: readonly MultiSelectOption<UnidadStatusFilter>[] = 
   { value: 'Activa', label: 'Activa' },
   { value: 'Inactiva', label: 'Inactiva' },
 ];
-
-function diffCalendarDays(target: Date, reference: Date): number {
-  const utcTarget = Date.UTC(
-    target.getFullYear(),
-    target.getMonth(),
-    target.getDate(),
-  );
-  const utcRef = Date.UTC(
-    reference.getFullYear(),
-    reference.getMonth(),
-    reference.getDate(),
-  );
-  return Math.round((utcTarget - utcRef) / MS_PER_DAY);
-}
-
-function getPolizaStatusInfo(
-  seguro: Seguro | undefined,
-  referenceDate: Date,
-): { status: PolizaStatus; diasRestantes: number | null } {
-  if (!seguro) {
-    return { status: 'Sin póliza', diasRestantes: null };
-  }
-
-  const fechaVigencia = parseIsoDate(seguro.Vigencia);
-  const fechaPago = parseIsoDate(seguro.Fecha_Pago);
-
-  let targetDate = fechaVigencia;
-  if (fechaPago && (!targetDate || fechaPago.getTime() < targetDate.getTime())) {
-    const diasPago = diffCalendarDays(fechaPago, referenceDate);
-    if (diasPago <= 60) {
-      targetDate = fechaPago;
-    }
-  }
-
-  if (!targetDate) {
-    return { status: 'Vigente', diasRestantes: null };
-  }
-
-  const dias = diffCalendarDays(targetDate, referenceDate);
-  if (dias < 0) {
-    return { status: 'Vencida', diasRestantes: dias };
-  }
-  if (dias <= 60) {
-    return { status: 'Próxima <60d', diasRestantes: dias };
-  }
-  return { status: 'Vigente', diasRestantes: dias };
-}
 
 function getPolizaBadgeClass(status: PolizaStatus): string {
   switch (status) {
@@ -537,7 +490,7 @@ export function FlotillaPage(): React.JSX.Element {
   }, [selectedSeguro]);
 
   return (
-    <div className="flex flex-col gap-5 font-sans">
+    <div className="flex min-w-0 flex-col gap-5 overflow-x-hidden font-sans">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -640,19 +593,19 @@ export function FlotillaPage(): React.JSX.Element {
               <table className="w-full border-collapse text-left text-xs">
                 <thead className="bg-[#003557] text-[#F1F5F9] dark:bg-[#0F273B]">
                   <tr>
-                    <th className="px-4 py-3 font-semibold">Unidad</th>
-                    <th className="px-4 py-3 font-semibold">
-                      Tipo / Razón Social
+                    <th className="px-3 py-2.5 font-semibold">Unidad</th>
+                    <th className="px-3 py-2.5 font-semibold">
+                      Tipo / Razón
                     </th>
-                    <th className="px-4 py-3 font-semibold">Área / Chofer</th>
-                    <th className="px-4 py-3 text-right font-semibold">
+                    <th className="px-3 py-2.5 font-semibold">Área / Chofer</th>
+                    <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">
                       Odómetro
                     </th>
-                    <th className="px-4 py-3 font-semibold">Póliza</th>
-                    <th className="px-4 py-3 text-right font-semibold">
+                    <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Póliza</th>
+                    <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">
                       Gasto Período
                     </th>
-                    <th className="px-4 py-3 font-semibold">Estatus</th>
+                    <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Estatus</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[rgba(0,53,87,0.08)] dark:divide-[rgba(255,255,255,0.06)]">
@@ -676,21 +629,21 @@ export function FlotillaPage(): React.JSX.Element {
                           isActive ? SPLIT_VIEW_ACTIVE_ROW_CLASS : ''
                         }`}
                       >
-                        <td className="px-4 py-3">
-                          <div className="flex flex-col">
+                        <td className="px-3 py-2.5">
+                          <div className="flex max-w-[155px] flex-col">
                             <span className="font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD]">
                               {unidad.Codigo}
                             </span>
-                            <span className="font-medium text-[#26292B] dark:text-[#F1F5F9]">
+                            <span className="truncate font-medium text-[#26292B] dark:text-[#F1F5F9]">
                               {unidad.Modelo}
                             </span>
-                            <span className="text-[11px] tabular-nums text-[#58595B] dark:text-[#94A3B8]">
-                              {unidad.Placas || 'Sin placas'}
+                            <span className="truncate text-[11px] tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+                              {formatDisplayText(unidad.Placas, 'Sin placas')}
                             </span>
                           </div>
                         </td>
 
-                        <td className="px-4 py-3">
+                        <td className="px-3 py-2.5 whitespace-nowrap">
                           <div className="flex flex-col">
                             <span className="font-medium text-[#26292B] dark:text-[#F1F5F9]">
                               {unidad.Tipo_Unidad}
@@ -701,41 +654,41 @@ export function FlotillaPage(): React.JSX.Element {
                           </div>
                         </td>
 
-                        <td className="px-4 py-3">
-                          <div className="flex flex-col">
-                            <span className="font-medium text-[#26292B] dark:text-[#F1F5F9]">
-                              {unidad.Area}
+                        <td className="px-3 py-2.5">
+                          <div className="flex max-w-[130px] flex-col">
+                            <span className="truncate font-medium text-[#26292B] dark:text-[#F1F5F9]">
+                              {formatDisplayText(unidad.Area)}
                             </span>
-                            <span className="text-[11px] text-[#58595B] dark:text-[#94A3B8]">
+                            <span className="truncate text-[11px] text-[#58595B] dark:text-[#94A3B8]">
                               {chofer?.Nombre_Completo ?? 'Sin chofer'}
                             </span>
                           </div>
                         </td>
 
-                        <td className="px-4 py-3 text-right font-medium tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
+                        <td className="px-3 py-2.5 text-right font-medium whitespace-nowrap tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
                           {formatKm(unidad.Km_Actual)}
                         </td>
 
-                        <td className="px-4 py-3">
+                        <td className="px-3 py-2.5 whitespace-nowrap">
                           <div className="flex flex-col items-start gap-1">
                             <span
-                              className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${getPolizaBadgeClass(polizaInfo.status)}`}
+                              className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${getPolizaBadgeClass(polizaInfo.status)}`}
                             >
                               {polizaInfo.status}
                             </span>
                             {seguro ? (
-                              <span className="max-w-[140px] truncate text-[11px] text-[#58595B] dark:text-[#94A3B8]">
-                                {seguro.Aseguradora}
+                              <span className="max-w-[115px] truncate text-[11px] text-[#58595B] dark:text-[#94A3B8]">
+                                {formatDisplayText(seguro.Aseguradora)}
                               </span>
                             ) : null}
                           </div>
                         </td>
 
-                        <td className="px-4 py-3 text-right font-semibold tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
+                        <td className="px-3 py-2.5 text-right font-semibold whitespace-nowrap tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
                           {formatCurrencyMXN(gastoPeriodo, false)}
                         </td>
 
-                        <td className="px-4 py-3">
+                        <td className="px-3 py-2.5 whitespace-nowrap">
                           <span
                             className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                               unidad.Activo
@@ -765,7 +718,7 @@ export function FlotillaPage(): React.JSX.Element {
           }
           subtitle={
             selectedUnit
-              ? `Placas: ${selectedUnit.Placas || '—'} · Serie: ${selectedUnit.No_Serie || '—'}`
+              ? `Placas: ${formatDisplayText(selectedUnit.Placas)} · Serie: ${formatDisplayText(selectedUnit.No_Serie)}`
               : ''
           }
           badges={
@@ -979,11 +932,11 @@ export function FlotillaPage(): React.JSX.Element {
                           </dd>
                         </div>
                         <div className="flex justify-between gap-3 px-3 py-2">
-                          <dt className="text-[#58595B] dark:text-[#94A3B8]">
+                          <dt className="shrink-0 text-[#58595B] dark:text-[#94A3B8]">
                             No. serie
                           </dt>
-                          <dd className="text-right font-semibold tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
-                            {selectedUnit.No_Serie || '—'}
+                          <dd className="min-w-0 break-words text-right font-semibold tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
+                            {formatDisplayText(selectedUnit.No_Serie)}
                           </dd>
                         </div>
                         <div className="flex justify-between gap-3 px-3 py-2">
@@ -1003,11 +956,14 @@ export function FlotillaPage(): React.JSX.Element {
                           </dd>
                         </div>
                         <div className="flex justify-between gap-3 px-3 py-2">
-                          <dt className="text-[#58595B] dark:text-[#94A3B8]">
+                          <dt className="shrink-0 text-[#58595B] dark:text-[#94A3B8]">
                             Referencia factura
                           </dt>
-                          <dd className="text-right font-semibold tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
-                            {selectedUnit.Factura || '—'}
+                          <dd className="min-w-0 text-right font-semibold tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
+                            <AttachmentBadge
+                              value={selectedUnit.Factura}
+                              urlLabel="Ver factura"
+                            />
                           </dd>
                         </div>
                       </dl>
@@ -1220,29 +1176,32 @@ export function FlotillaPage(): React.JSX.Element {
                         </dd>
                       </div>
                       <div className="flex justify-between gap-3 px-3 py-2">
-                        <dt className="text-[#58595B] dark:text-[#94A3B8]">
+                        <dt className="shrink-0 text-[#58595B] dark:text-[#94A3B8]">
                           Compañía / Agente
                         </dt>
-                        <dd className="text-right font-semibold text-[#26292B] dark:text-[#F1F5F9]">
-                          {selectedSeguro.Compañia || '—'} ·{' '}
-                          {selectedSeguro.Encargado || '—'}
+                        <dd className="min-w-0 break-words text-right font-semibold text-[#26292B] dark:text-[#F1F5F9]">
+                          {formatDisplayText(selectedSeguro.Compañia)} ·{' '}
+                          {formatDisplayText(selectedSeguro.Encargado)}
                         </dd>
                       </div>
                       <div className="flex justify-between gap-3 px-3 py-2">
-                        <dt className="text-[#58595B] dark:text-[#94A3B8]">
+                        <dt className="shrink-0 text-[#58595B] dark:text-[#94A3B8]">
                           Teléfonos
                         </dt>
-                        <dd className="text-right font-semibold tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
-                          {selectedSeguro.Telefono || '—'} / Emerg:{' '}
-                          {selectedSeguro.Telefono_Emergencia || '—'}
+                        <dd className="min-w-0 break-words text-right font-semibold tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
+                          {formatDisplayText(selectedSeguro.Telefono)} / Emerg:{' '}
+                          {formatDisplayText(selectedSeguro.Telefono_Emergencia)}
                         </dd>
                       </div>
                       <div className="flex justify-between gap-3 px-3 py-2">
-                        <dt className="text-[#58595B] dark:text-[#94A3B8]">
+                        <dt className="shrink-0 text-[#58595B] dark:text-[#94A3B8]">
                           Archivo póliza
                         </dt>
-                        <dd className="truncate text-right font-semibold text-[#26292B] dark:text-[#F1F5F9]">
-                          {selectedSeguro.Poliza_Archivo || '—'}
+                        <dd className="min-w-0 text-right font-semibold text-[#26292B] dark:text-[#F1F5F9]">
+                          <AttachmentBadge
+                            value={selectedSeguro.Poliza_Archivo}
+                            urlLabel="Ver póliza"
+                          />
                         </dd>
                       </div>
                     </dl>

@@ -3,8 +3,6 @@ import { useLocation } from 'react-router-dom';
 import {
   Container,
   Download,
-  ExternalLink,
-  FileText,
   Fuel,
   Pencil,
   Plus,
@@ -18,6 +16,7 @@ import {
   GastoModal,
   MantenimientoModal,
 } from '../components/modals';
+import { AttachmentBadge } from '../components/ui/AttachmentBadge';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { EmptyState } from '../components/ui/EmptyState';
 import {
@@ -50,6 +49,7 @@ import {
 import {
   formatCurrencyExactMXN,
   formatCurrencyMXN,
+  formatDisplayText,
   formatKm,
   formatLiters,
   formatMonthKey,
@@ -144,10 +144,6 @@ function downloadCsvFile(filename: string, headers: readonly string[], rows: Rea
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
-}
-
-function isExternalUrl(value: string): boolean {
-  return /^https?:\/\//i.test(value.trim());
 }
 
 function getGastoTipoBadgeClass(tipo: TipoGasto): string {
@@ -822,7 +818,7 @@ export function OperacionPage(): React.JSX.Element {
   );
 
   return (
-    <div className="flex flex-col gap-5 font-sans">
+    <div className="flex min-w-0 flex-col gap-5 overflow-x-hidden font-sans">
       {/* Cabecera */}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -974,20 +970,20 @@ export function OperacionPage(): React.JSX.Element {
               }
             />
           ) : (
-            <div className="overflow-hidden rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]">
-              <div className="overflow-x-auto">
+            <div className="min-w-0 flex-1 overflow-x-auto rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]">
+              <div>
                 {activeTab === 'combustible' ? (
                   <table className="w-full border-collapse text-left text-xs">
                     <thead className="bg-[#003557] text-[#F1F5F9] dark:bg-[#0F273B]">
                       <tr>
-                        <th className="px-4 py-3 font-semibold">Fecha</th>
-                        <th className="px-4 py-3 font-semibold">Folio</th>
-                        <th className="px-4 py-3 font-semibold">Unidad</th>
-                        <th className="px-4 py-3 font-semibold">Chofer</th>
-                        <th className="px-4 py-3 text-right font-semibold">Litros</th>
-                        <th className="px-4 py-3 text-right font-semibold">Precio</th>
-                        <th className="px-4 py-3 text-right font-semibold">Importe</th>
-                        <th className="px-4 py-3 text-right font-semibold">Rendimiento</th>
+                        <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Fecha</th>
+                        <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Folio</th>
+                        <th className="px-3 py-2.5 font-semibold">Unidad</th>
+                        <th className="px-3 py-2.5 font-semibold">Chofer</th>
+                        <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Litros</th>
+                        <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Precio</th>
+                        <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Importe</th>
+                        <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Rend.</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[rgba(0,53,87,0.08)] dark:divide-[rgba(255,255,255,0.06)]">
@@ -1003,30 +999,30 @@ export function OperacionPage(): React.JSX.Element {
                               isActive ? SPLIT_VIEW_ACTIVE_ROW_CLASS : ''
                             }`}
                           >
-                            <td className="whitespace-nowrap px-4 py-3 tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+                            <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-[#58595B] dark:text-[#94A3B8]">
                               {formatShortDate(reg.Fecha)}
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3 font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD]">
-                              {reg.Folio_Nota}
+                            <td className="whitespace-nowrap px-3 py-2.5 font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD]">
+                              {formatDisplayText(reg.Folio_Nota)}
                             </td>
-                            <td className="px-4 py-3 font-medium text-[#26292B] dark:text-[#F1F5F9]">
+                            <td className="max-w-[140px] truncate px-3 py-2.5 font-medium text-[#26292B] dark:text-[#F1F5F9]">
                               {formatUnidadLabel(unidad, reg.ID_Unidad)}
                             </td>
-                            <td className="px-4 py-3 text-[#58595B] dark:text-[#94A3B8]">
-                              {resolvePersonName(reg.ID_Chofer)}
+                            <td className="max-w-[130px] truncate px-3 py-2.5 text-[#58595B] dark:text-[#94A3B8]">
+                              {formatDisplayText(resolvePersonName(reg.ID_Chofer))}
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">
+                            <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums">
                               {formatLiters(reg.Litros)}
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+                            <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums text-[#58595B] dark:text-[#94A3B8]">
                               {formatCurrencyExactMXN(reg.Precio)}
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right font-semibold tabular-nums">
+                            <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums">
                               {formatCurrencyMXN(metrics.importe, false)}
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right">
+                            <td className="whitespace-nowrap px-3 py-2.5 text-right">
                               {metrics.rendimiento !== null ? (
-                                <span className="inline-flex items-center rounded-full bg-[#EDF4F8] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-[#003557] dark:bg-[#0F273B] dark:text-[#BAE6FD]">
+                                <span className="inline-flex items-center rounded-full bg-[#EDF4F8] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#003557] dark:bg-[#0F273B] dark:text-[#BAE6FD]">
                                   {formatNumber(metrics.rendimiento, 2)} km/L
                                 </span>
                               ) : (
@@ -1046,13 +1042,13 @@ export function OperacionPage(): React.JSX.Element {
                   <table className="w-full border-collapse text-left text-xs">
                     <thead className="bg-[#003557] text-[#F1F5F9] dark:bg-[#0F273B]">
                       <tr>
-                        <th className="px-4 py-3 font-semibold">Fecha</th>
-                        <th className="px-4 py-3 font-semibold">Unidad</th>
-                        <th className="px-4 py-3 font-semibold">Tipo</th>
-                        <th className="px-4 py-3 font-semibold">Proveedor</th>
-                        <th className="px-4 py-3 font-semibold">Folio</th>
-                        <th className="px-4 py-3 font-semibold">Descripción</th>
-                        <th className="px-4 py-3 text-right font-semibold">Importe</th>
+                        <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Fecha</th>
+                        <th className="px-3 py-2.5 font-semibold">Unidad</th>
+                        <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Tipo</th>
+                        <th className="px-3 py-2.5 font-semibold">Proveedor</th>
+                        <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Folio</th>
+                        <th className="px-3 py-2.5 font-semibold">Descripción</th>
+                        <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Importe</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[rgba(0,53,87,0.08)] dark:divide-[rgba(255,255,255,0.06)]">
@@ -1067,31 +1063,31 @@ export function OperacionPage(): React.JSX.Element {
                               isActive ? SPLIT_VIEW_ACTIVE_ROW_CLASS : ''
                             }`}
                           >
-                            <td className="whitespace-nowrap px-4 py-3 tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+                            <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-[#58595B] dark:text-[#94A3B8]">
                               {formatShortDate(reg.Fecha)}
                             </td>
-                            <td className="px-4 py-3 font-medium text-[#26292B] dark:text-[#F1F5F9]">
+                            <td className="max-w-[130px] truncate px-3 py-2.5 font-medium text-[#26292B] dark:text-[#F1F5F9]">
                               {formatUnidadLabel(unidad, reg.ID_Unidad)}
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3">
+                            <td className="whitespace-nowrap px-3 py-2.5">
                               <span
-                                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${getGastoTipoBadgeClass(
+                                className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${getGastoTipoBadgeClass(
                                   reg.Tipo,
                                 )}`}
                               >
                                 {reg.Tipo}
                               </span>
                             </td>
-                            <td className="px-4 py-3 text-[#26292B] dark:text-[#F1F5F9]">
-                              {reg.Proveedor}
+                            <td className="max-w-[135px] truncate px-3 py-2.5 font-medium text-[#26292B] dark:text-[#F1F5F9]">
+                              {formatDisplayText(reg.Proveedor)}
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3 font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD]">
-                              {reg.Folio_Documento || '—'}
+                            <td className="whitespace-nowrap px-3 py-2.5 font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD]">
+                              {formatDisplayText(reg.Folio_Documento)}
                             </td>
-                            <td className="max-w-[240px] truncate px-4 py-3 text-[#58595B] dark:text-[#94A3B8]">
-                              {reg.Descripcion}
+                            <td className="max-w-[130px] truncate px-3 py-2.5 text-[#58595B] dark:text-[#94A3B8]">
+                              {formatDisplayText(reg.Descripcion)}
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right font-semibold tabular-nums">
+                            <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums">
                               {formatCurrencyMXN(reg.Importe, false)}
                             </td>
                           </tr>
@@ -1105,13 +1101,13 @@ export function OperacionPage(): React.JSX.Element {
                   <table className="w-full border-collapse text-left text-xs">
                     <thead className="bg-[#003557] text-[#F1F5F9] dark:bg-[#0F273B]">
                       <tr>
-                        <th className="px-4 py-3 font-semibold">Fecha</th>
-                        <th className="px-4 py-3 font-semibold">Folio</th>
-                        <th className="px-4 py-3 font-semibold">Bidón</th>
-                        <th className="px-4 py-3 font-semibold">Encargado</th>
-                        <th className="px-4 py-3 text-right font-semibold">Litros</th>
-                        <th className="px-4 py-3 text-right font-semibold">Precio</th>
-                        <th className="px-4 py-3 text-right font-semibold">Importe</th>
+                        <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Fecha</th>
+                        <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Folio</th>
+                        <th className="px-3 py-2.5 font-semibold">Bidón</th>
+                        <th className="px-3 py-2.5 font-semibold">Encargado</th>
+                        <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Litros</th>
+                        <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Precio</th>
+                        <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Importe</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[rgba(0,53,87,0.08)] dark:divide-[rgba(255,255,255,0.06)]">
@@ -1127,34 +1123,34 @@ export function OperacionPage(): React.JSX.Element {
                               isActive ? SPLIT_VIEW_ACTIVE_ROW_CLASS : ''
                             }`}
                           >
-                            <td className="whitespace-nowrap px-4 py-3 tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+                            <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-[#58595B] dark:text-[#94A3B8]">
                               {formatShortDate(reg.Fecha)}
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3 font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD]">
-                              {reg.Folio_Nota}
+                            <td className="whitespace-nowrap px-3 py-2.5 font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD]">
+                              {formatDisplayText(reg.Folio_Nota)}
                             </td>
-                            <td className="px-4 py-3">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="font-medium text-[#26292B] dark:text-[#F1F5F9]">
+                            <td className="max-w-[165px] px-3 py-2.5">
+                              <div className="flex flex-wrap items-center gap-1">
+                                <span className="truncate font-medium text-[#26292B] dark:text-[#F1F5F9]">
                                   {bidon ? `${bidon.Codigo} · ${bidon.Nombre}` : reg.ID_Bidon}
                                 </span>
                                 {bidon ? (
-                                  <span className="inline-flex items-center rounded-full bg-[#EDF4F8] px-2 py-0.5 text-[11px] font-semibold text-[#003557] dark:bg-[#0F273B] dark:text-[#BAE6FD]">
+                                  <span className="inline-flex shrink-0 items-center rounded-full bg-[#EDF4F8] px-2 py-0.5 text-[10px] font-semibold text-[#003557] dark:bg-[#0F273B] dark:text-[#BAE6FD]">
                                     {bidon.Tipo_Bidon}
                                   </span>
                                 ) : null}
                               </div>
                             </td>
-                            <td className="px-4 py-3 text-[#58595B] dark:text-[#94A3B8]">
-                              {resolvePersonName(reg.ID_Encargado)}
+                            <td className="max-w-[125px] truncate px-3 py-2.5 text-[#58595B] dark:text-[#94A3B8]">
+                              {formatDisplayText(resolvePersonName(reg.ID_Encargado))}
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">
+                            <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums">
                               {formatLiters(reg.Litros)}
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+                            <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums text-[#58595B] dark:text-[#94A3B8]">
                               {formatCurrencyExactMXN(reg.Precio)}
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right font-semibold tabular-nums">
+                            <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums">
                               {formatCurrencyMXN(importe, false)}
                             </td>
                           </tr>
@@ -1168,13 +1164,13 @@ export function OperacionPage(): React.JSX.Element {
                   <table className="w-full border-collapse text-left text-xs">
                     <thead className="bg-[#003557] text-[#F1F5F9] dark:bg-[#0F273B]">
                       <tr>
-                        <th className="px-4 py-3 font-semibold">Fecha</th>
-                        <th className="px-4 py-3 font-semibold">Folio</th>
-                        <th className="px-4 py-3 font-semibold">Unidad</th>
-                        <th className="px-4 py-3 font-semibold">Tipo</th>
-                        <th className="px-4 py-3 text-right font-semibold">Odómetro</th>
-                        <th className="px-4 py-3 font-semibold">Taller</th>
-                        <th className="px-4 py-3 font-semibold">Descripción</th>
+                        <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Fecha</th>
+                        <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Folio</th>
+                        <th className="px-3 py-2.5 font-semibold">Unidad</th>
+                        <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Tipo</th>
+                        <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Odómetro</th>
+                        <th className="px-3 py-2.5 font-semibold">Taller</th>
+                        <th className="px-3 py-2.5 font-semibold">Descripción</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[rgba(0,53,87,0.08)] dark:divide-[rgba(255,255,255,0.06)]">
@@ -1189,32 +1185,32 @@ export function OperacionPage(): React.JSX.Element {
                               isActive ? SPLIT_VIEW_ACTIVE_ROW_CLASS : ''
                             }`}
                           >
-                            <td className="whitespace-nowrap px-4 py-3 tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+                            <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-[#58595B] dark:text-[#94A3B8]">
                               {formatShortDate(reg.Fecha)}
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3 font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD]">
-                              {reg.Folio}
+                            <td className="whitespace-nowrap px-3 py-2.5 font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD]">
+                              {formatDisplayText(reg.Folio)}
                             </td>
-                            <td className="px-4 py-3 font-medium text-[#26292B] dark:text-[#F1F5F9]">
+                            <td className="max-w-[140px] truncate px-3 py-2.5 font-medium text-[#26292B] dark:text-[#F1F5F9]">
                               {formatUnidadLabel(unidad, reg.ID_Unidad)}
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3">
+                            <td className="whitespace-nowrap px-3 py-2.5">
                               <span
-                                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${getMantenimientoBadgeClass(
+                                className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${getMantenimientoBadgeClass(
                                   reg.Tipo_Mantenimiento,
                                 )}`}
                               >
                                 {reg.Tipo_Mantenimiento}
                               </span>
                             </td>
-                            <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">
+                            <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums">
                               {formatKm(reg.Km_Actual)}
                             </td>
-                            <td className="px-4 py-3 text-[#26292B] dark:text-[#F1F5F9]">
-                              {reg.Taller}
+                            <td className="max-w-[125px] truncate px-3 py-2.5 text-[#26292B] dark:text-[#F1F5F9]">
+                              {formatDisplayText(reg.Taller)}
                             </td>
-                            <td className="max-w-[240px] truncate px-4 py-3 text-[#58595B] dark:text-[#94A3B8]">
-                              {reg.Descripcion}
+                            <td className="max-w-[140px] truncate px-3 py-2.5 text-[#58595B] dark:text-[#94A3B8]">
+                              {formatDisplayText(reg.Descripcion)}
                             </td>
                           </tr>
                         );
@@ -1382,38 +1378,25 @@ export function OperacionPage(): React.JSX.Element {
                 </dd>
               </div>
               <div className="flex justify-between gap-3 px-3 py-2.5">
-                <dt className="text-[#58595B] dark:text-[#94A3B8]">Proveedor</dt>
-                <dd className="text-right font-semibold">{activeGasto.Proveedor}</dd>
-              </div>
-              <div className="flex justify-between gap-3 px-3 py-2.5">
-                <dt className="text-[#58595B] dark:text-[#94A3B8]">Folio de documento</dt>
-                <dd className="font-semibold tabular-nums">
-                  {activeGasto.Folio_Documento || '—'}
+                <dt className="shrink-0 text-[#58595B] dark:text-[#94A3B8]">Proveedor</dt>
+                <dd className="min-w-0 break-words text-right font-semibold">
+                  {formatDisplayText(activeGasto.Proveedor)}
                 </dd>
               </div>
               <div className="flex justify-between gap-3 px-3 py-2.5">
-                <dt className="text-[#58595B] dark:text-[#94A3B8]">Comprobante</dt>
-                <dd className="text-right font-semibold">
-                  {activeGasto.Documento ? (
-                    isExternalUrl(activeGasto.Documento) ? (
-                      <a
-                        href={activeGasto.Documento}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[#176180] underline hover:text-[#003557] dark:text-[#BAE6FD]"
-                      >
-                        <span>Ver comprobante</span>
-                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                      </a>
-                    ) : (
-                      <span className="inline-flex items-center gap-1">
-                        <FileText className="h-3.5 w-3.5 text-[#58595B] dark:text-[#94A3B8]" aria-hidden="true" />
-                        <span>{activeGasto.Documento}</span>
-                      </span>
-                    )
-                  ) : (
-                    'Sin comprobante'
-                  )}
+                <dt className="shrink-0 text-[#58595B] dark:text-[#94A3B8]">Folio de documento</dt>
+                <dd className="min-w-0 break-words font-semibold tabular-nums">
+                  {formatDisplayText(activeGasto.Folio_Documento)}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-3 px-3 py-2.5">
+                <dt className="shrink-0 text-[#58595B] dark:text-[#94A3B8]">Comprobante</dt>
+                <dd className="min-w-0 text-right font-semibold">
+                  <AttachmentBadge
+                    value={activeGasto.Documento}
+                    urlLabel="Ver comprobante"
+                    emptyLabel="Sin comprobante"
+                  />
                 </dd>
               </div>
               <div className="flex justify-between gap-3 px-3 py-2.5">
@@ -1604,32 +1587,19 @@ export function OperacionPage(): React.JSX.Element {
                 </dd>
               </div>
               <div className="flex justify-between gap-3 px-3 py-2.5">
-                <dt className="text-[#58595B] dark:text-[#94A3B8]">Taller</dt>
-                <dd className="text-right font-semibold">{activeMantenimiento.Taller}</dd>
+                <dt className="shrink-0 text-[#58595B] dark:text-[#94A3B8]">Taller</dt>
+                <dd className="min-w-0 break-words text-right font-semibold">
+                  {formatDisplayText(activeMantenimiento.Taller)}
+                </dd>
               </div>
               <div className="flex justify-between gap-3 px-3 py-2.5">
-                <dt className="text-[#58595B] dark:text-[#94A3B8]">Factura / Comprobante</dt>
-                <dd className="text-right font-semibold tabular-nums">
-                  {activeMantenimiento.Factura ? (
-                    isExternalUrl(activeMantenimiento.Factura) ? (
-                      <a
-                        href={activeMantenimiento.Factura}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[#176180] underline hover:text-[#003557] dark:text-[#BAE6FD]"
-                      >
-                        <span>Ver factura</span>
-                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                      </a>
-                    ) : (
-                      <span className="inline-flex items-center gap-1">
-                        <FileText className="h-3.5 w-3.5 text-[#58595B] dark:text-[#94A3B8]" aria-hidden="true" />
-                        <span>{activeMantenimiento.Factura}</span>
-                      </span>
-                    )
-                  ) : (
-                    'Sin factura'
-                  )}
+                <dt className="shrink-0 text-[#58595B] dark:text-[#94A3B8]">Factura / Comprobante</dt>
+                <dd className="min-w-0 text-right font-semibold tabular-nums">
+                  <AttachmentBadge
+                    value={activeMantenimiento.Factura}
+                    urlLabel="Ver factura"
+                    emptyLabel="Sin factura"
+                  />
                 </dd>
               </div>
               <div className="flex flex-col gap-1 px-3 py-2.5">

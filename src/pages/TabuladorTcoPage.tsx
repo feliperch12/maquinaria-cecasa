@@ -107,7 +107,7 @@ export function TabuladorTcoPage(): React.JSX.Element {
         rows.reduce((acc, r) => acc + r.gastoReparaciones, 0).toFixed(2),
       );
       const subtotalSeguros = Number(
-        rows.reduce((acc, r) => acc + r.costoSeguroAnual, 0).toFixed(2),
+        rows.reduce((acc, r) => acc + r.costoSeguroPeriodo, 0).toFixed(2),
       );
       const subtotalAcumulado = Number(
         (subtotalCombustible + subtotalReparaciones + subtotalSeguros).toFixed(2),
@@ -231,7 +231,7 @@ export function TabuladorTcoPage(): React.JSX.Element {
           'Valuación Base (MXN)',
           'Combustible (MXN)',
           'Gastos / Rep. (MXN)',
-          'Seguro Anual (MXN)',
+          `Seguro (período ${horizon}) (MXN)`,
           'Total TCO (MXN)',
           'Ratio (%)',
           'Semáforo',
@@ -248,7 +248,7 @@ export function TabuladorTcoPage(): React.JSX.Element {
             row.valuacionBase,
             row.gastoCombustible,
             row.gastoReparaciones,
-            row.costoSeguroAnual,
+            row.costoSeguroPeriodo,
             row.totalAcumulado,
             row.ratioGastoValor ?? '',
             row.semaforo,
@@ -406,7 +406,7 @@ export function TabuladorTcoPage(): React.JSX.Element {
   }, [visibleFuelGroups, litersByUnit]);
 
   return (
-    <div className="flex flex-col gap-6 font-sans">
+    <div className="flex min-w-0 flex-col gap-6 overflow-x-hidden font-sans">
       <style>{`
         @media print {
           @page {
@@ -559,7 +559,12 @@ export function TabuladorTcoPage(): React.JSX.Element {
                     <th className="px-4 py-3 text-right font-semibold">Valuación Base</th>
                     <th className="px-4 py-3 text-right font-semibold">Combustible</th>
                     <th className="px-4 py-3 text-right font-semibold">Gastos / Rep.</th>
-                    <th className="px-4 py-3 text-right font-semibold">Seguro Anual</th>
+                    <th
+                      className="px-4 py-3 text-right font-semibold"
+                      title={`Seguro prorrateado al horizonte ${horizon} según vigencia anualizada`}
+                    >
+                      Seguro (período)
+                    </th>
                     <th className="px-4 py-3 text-right font-semibold">Total TCO</th>
                     <th className="px-4 py-3 text-right font-semibold">Ratio</th>
                     <th className="px-4 py-3 font-semibold">Semáforo</th>
@@ -598,8 +603,11 @@ export function TabuladorTcoPage(): React.JSX.Element {
                           <td className="px-4 py-2.5 text-right tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
                             {formatCurrencyMXN(row.gastoReparaciones, false)}
                           </td>
-                          <td className="px-4 py-2.5 text-right tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
-                            {formatCurrencyMXN(row.costoSeguroAnual, false)}
+                          <td
+                            className="px-4 py-2.5 text-right tabular-nums text-[#26292B] dark:text-[#F1F5F9]"
+                            title={`Anualizado: ${formatCurrencyMXN(row.costoSeguroAnual, false)} · Período (${horizon}): ${formatCurrencyMXN(row.costoSeguroPeriodo, false)}`}
+                          >
+                            {formatCurrencyMXN(row.costoSeguroPeriodo, false)}
                           </td>
                           <td className="px-4 py-2.5 text-right font-semibold tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
                             {formatCurrencyMXN(row.totalAcumulado, false)}

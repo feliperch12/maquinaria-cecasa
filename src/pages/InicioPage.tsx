@@ -9,8 +9,8 @@ import {
   calcBudgetDeviations,
   calcFuelMetrics,
   calcReminders,
+  getPolizaStatusInfo,
   isDateInRange,
-  parseIsoDate,
   toIsoDateString,
   type AlertaCategoria,
   type AlertaItem,
@@ -147,8 +147,8 @@ function DonutCard({
           description={emptyDescription}
         />
       ) : (
-        <div className="mt-4 grid grid-cols-1 items-center gap-4 sm:grid-cols-12">
-          <div className="relative h-48 sm:col-span-5">
+        <div className="mt-4 flex flex-col gap-4">
+          <div className="relative mx-auto h-48 w-full max-w-[220px]">
             <div className="pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center text-center">
               <span className="text-[10px] font-medium uppercase tracking-wider text-[#58595B] dark:text-[#94A3B8]">
                 Total
@@ -165,8 +165,8 @@ function DonutCard({
                   nameKey="name"
                   cx="50%"
                   cy="50%"
-                  innerRadius={52}
-                  outerRadius={76}
+                  innerRadius={54}
+                  outerRadius={78}
                   paddingAngle={2}
                   stroke={isDark ? '#121826' : '#FFFFFF'}
                   strokeWidth={2}
@@ -183,18 +183,18 @@ function DonutCard({
             </ResponsiveContainer>
           </div>
 
-          <ul className="flex flex-col gap-2 sm:col-span-7">
+          <ul className="flex flex-col gap-2">
             {slices.map((slice) => (
               <li
                 key={slice.name}
-                className="flex items-center justify-between gap-3 rounded-lg border border-[rgba(0,53,87,0.08)] bg-[#F6F9FB] px-3 py-1.5 text-xs dark:border-[rgba(255,255,255,0.06)] dark:bg-[#192234]"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[rgba(0,53,87,0.08)] bg-[#F6F9FB] px-3 py-1.5 text-xs dark:border-[rgba(255,255,255,0.06)] dark:bg-[#192234]"
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <span
                     className="h-2.5 w-2.5 shrink-0 rounded-full"
                     style={{ backgroundColor: slice.color }}
                   />
-                  <span className="truncate font-medium text-[#26292B] dark:text-[#F1F5F9]">
+                  <span className="font-medium text-[#26292B] dark:text-[#F1F5F9]">
                     {slice.name}
                   </span>
                 </div>
@@ -295,26 +295,33 @@ export function InicioPage(): React.JSX.Element {
     [budgetDeviations, showZeroMovement],
   );
 
-  const activeUnitsCount = useMemo(
-    () => filteredUnidades.filter((u) => u.Activo).length,
+  const activeUnits = useMemo(
+    () => filteredUnidades.filter((u) => u.Activo),
     [filteredUnidades],
   );
+  const activeUnitsCount = activeUnits.length;
 
-  const polizasVigentesCount = useMemo(() => {
-    const cutoffStart = new Date(
-      REFERENCE_CUTOFF_DATE.getFullYear(),
-      REFERENCE_CUTOFF_DATE.getMonth(),
-      REFERENCE_CUTOFF_DATE.getDate(),
-    ).getTime();
+  const { activeUnitsConPolizaCount, activeUnitsPolizaVigenteCount } = useMemo(() => {
+    const activeIds = new Set(activeUnits.map((u) => u.ID_Unidad));
+    const withAnyPolicy = new Set<string>();
+    const withValidPolicy = new Set<string>();
 
-    return data.seguros.filter((seguro) => {
-      if (!unitIds.has(seguro.ID_Unidad)) {
-        return false;
+    for (const seguro of data.seguros) {
+      if (!activeIds.has(seguro.ID_Unidad)) {
+        continue;
       }
-      const vigencia = parseIsoDate(seguro.Vigencia);
-      return vigencia !== null && vigencia.getTime() >= cutoffStart;
-    }).length;
-  }, [data.seguros, unitIds]);
+      withAnyPolicy.add(seguro.ID_Unidad);
+      const statusInfo = getPolizaStatusInfo(seguro, REFERENCE_CUTOFF_DATE);
+      if (statusInfo.status !== 'Vencida') {
+        withValidPolicy.add(seguro.ID_Unidad);
+      }
+    }
+
+    return {
+      activeUnitsConPolizaCount: withAnyPolicy.size,
+      activeUnitsPolizaVigenteCount: withValidPolicy.size,
+    };
+  }, [activeUnits, data.seguros]);
 
   const totalPresupuesto = useMemo(
     () => budgetDeviations.reduce((acc, row) => acc + row.presupuestoPeriodo, 0),
@@ -441,7 +448,7 @@ export function InicioPage(): React.JSX.Element {
   ];
 
   return (
-    <div className="flex flex-col gap-6 font-sans">
+    <div className="flex min-w-0 flex-col gap-6 overflow-x-hidden font-sans">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-[#26292B] dark:text-[#F1F5F9]">
@@ -478,7 +485,11 @@ export function InicioPage(): React.JSX.Element {
         <KpiCard
           title="Flotilla Activa y Seguros"
           value={`${activeUnitsCount} / ${filteredUnidades.length} unidades`}
-          subtitle={`${polizasVigentesCount} pólizas vigentes · ${reminders.unidadesSinPolizaCount} activas sin póliza`}
+          subtitle={
+            activeUnitsPolizaVigenteCount === activeUnitsConPolizaCount
+              ? `${activeUnitsPolizaVigenteCount} con póliza vigente · ${reminders.unidadesSinPolizaCount} sin póliza`
+              : `${activeUnitsConPolizaCount} con póliza (${activeUnitsPolizaVigenteCount} vigentes) · ${reminders.unidadesSinPolizaCount} sin póliza`
+          }
           tone={reminders.unidadesSinPolizaCount > 0 ? 'warning' : 'success'}
           icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}
         />
@@ -520,7 +531,7 @@ export function InicioPage(): React.JSX.Element {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setReminderFilter(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                     isActive
                       ? 'bg-[#003557] text-white dark:bg-[#1E7A9E]'
                       : 'text-[#58595B] hover:bg-[#EDF4F8] hover:text-[#26292B] dark:text-[#94A3B8] dark:hover:bg-[#192234] dark:hover:text-[#F1F5F9]'
@@ -549,7 +560,7 @@ export function InicioPage(): React.JSX.Element {
             description="No hay vencimientos próximos ni pendientes críticos para el filtro seleccionado."
           />
         ) : (
-          <div className="mt-4 max-h-[340px] divide-y divide-[rgba(0,53,87,0.08)] overflow-y-auto pr-1 dark:divide-[rgba(255,255,255,0.06)]">
+          <div className="mt-4 max-h-[340px] divide-y divide-[rgba(0,53,87,0.08)] overflow-y-auto pr-1 pb-4 dark:divide-[rgba(255,255,255,0.06)]">
             {filteredReminders.map((alerta) => (
               <div
                 key={alerta.id}

@@ -86,3 +86,56 @@ export function formatMonthKey(monthKey: string): string {
   }
   return `${monthLabel} ${year}`;
 }
+
+export function formatDisplayText(
+  value: string | null | undefined,
+  fallback = '—',
+): string {
+  const trimmed = String(value ?? '').trim();
+  if (!trimmed) {
+    return fallback;
+  }
+  const normalized = trimmed.toLowerCase();
+  if (
+    normalized === '.' ||
+    normalized === '-' ||
+    normalized === '—' ||
+    normalized === 'n/a' ||
+    normalized === 'na' ||
+    normalized === 's/n' ||
+    normalized === 'null' ||
+    normalized === 'undefined'
+  ) {
+    return fallback;
+  }
+  return trimmed;
+}
+
+export type AttachmentKind = 'empty' | 'url' | 'appsheet' | 'text';
+
+export interface ParsedAttachment {
+  kind: AttachmentKind;
+  raw: string;
+  label: string;
+}
+
+export function parseAttachmentRef(value: string | null | undefined): ParsedAttachment {
+  const display = formatDisplayText(value, '');
+  if (!display) {
+    return { kind: 'empty', raw: '', label: '—' };
+  }
+  if (/^https?:\/\//i.test(display)) {
+    return { kind: 'url', raw: display, label: 'Ver archivo' };
+  }
+  const looksLikeAppSheetPath =
+    /appsheet\/data\//i.test(display) ||
+    /_Images\//i.test(display) ||
+    /_Files_\//i.test(display) ||
+    (/\//.test(display) && /\.(pdf|png|jpe?g|webp|heic|gif)$/i.test(display));
+
+  if (looksLikeAppSheetPath) {
+    return { kind: 'appsheet', raw: display, label: 'Archivo en AppSheet' };
+  }
+
+  return { kind: 'text', raw: display, label: display };
+}

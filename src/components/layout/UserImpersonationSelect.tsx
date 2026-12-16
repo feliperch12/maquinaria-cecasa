@@ -118,9 +118,15 @@ export function UserImpersonationSelect({
         }}
         className="h-9 w-full rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-2.5 text-xs text-[#26292B] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:focus-visible:ring-[#1E7A9E]"
       >
-        <option value="">Mi sesión ({authenticatedUser.NOMBRE_COMPLETO})</option>
+        <option value="" className="bg-[#FFFFFF] text-[#26292B] dark:bg-[#192234] dark:text-[#F1F5F9]">
+          Mi sesión ({authenticatedUser.NOMBRE_COMPLETO})
+        </option>
         {candidates.map((candidate) => (
-          <option key={candidate.ID_USUARIO} value={candidate.ID_USUARIO}>
+          <option
+            key={candidate.ID_USUARIO}
+            value={candidate.ID_USUARIO}
+            className="bg-[#FFFFFF] text-[#26292B] dark:bg-[#192234] dark:text-[#F1F5F9]"
+          >
             {candidate.NOMBRE_COMPLETO} · {formatRoleLabel(candidate.ROL)}
           </option>
         ))}
