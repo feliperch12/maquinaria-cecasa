@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { getRolePermissions, normalizeRolSistema } from '../constants/catalogs';
 import { LocalStorageRepository } from './LocalStorageRepository';
 import {
   createDataRepository,
+  MAX_ATTACHMENT_BYTES,
   resolveRepositoryConfig,
   SHEETS_CACHE_KEY,
   SheetsRepository,
@@ -218,5 +220,99 @@ describe('SheetsRepository', () => {
     });
     expect(writableSheets.isSheetsMode).toBe(true);
     expect(writableSheets.sheetsReadOnly).toBe(false);
+  });
+
+  it('validates uploadAttachment (readOnly, size > 8MB, invalid MIME) and posts uploadFile payload', async () => {
+    const readOnlyRepo = new SheetsRepository({
+      baseUrl: 'https://script.google.com/macros/s/test/exec',
+      apiToken: 'tok',
+      readOnly: true,
+      storage: createMemoryStorage(),
+      fetchImpl: async () => createJsonResponse({ ok: true }),
+    });
+
+    const validPdf = new File([new Uint8Array([37, 80, 68, 70])], 'poliza.pdf', {
+      type: 'application/pdf',
+    });
+    await expect(readOnlyRepo.uploadAttachment(validPdf, 'Polizas')).rejects.toThrow(
+      /Solo lectura/i,
+    );
+
+    const capturedBodies: Record<string, unknown>[] = [];
+    const writableRepo = new SheetsRepository({
+      baseUrl: 'https://script.google.com/macros/s/test/exec',
+      apiToken: 'upload-tok',
+      readOnly: false,
+      storage: createMemoryStorage(),
+      fetchImpl: async (_url, init) => {
+        capturedBodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+        return createJsonResponse({
+          ok: true,
+          fileUrl: 'https://drive.google.com/file/d/drv-123/view',
+          fileId: 'drv-123',
+          fileName: 'poliza.pdf',
+        });
+      },
+    });
+
+    const tooLarge = new File(
+      [new Uint8Array(MAX_ATTACHMENT_BYTES + 1)],
+      'pesado.pdf',
+      { type: 'application/pdf' },
+    );
+    await expect(writableRepo.uploadAttachment(tooLarge, 'Polizas')).rejects.toThrow(/8 MB/i);
+
+    const invalidType = new File(['abc'], 'script.exe', {
+      type: 'application/x-msdownload',
+    });
+    await expect(writableRepo.uploadAttachment(invalidType, 'Facturas_Unidades')).rejects.toThrow(
+      /Formato no permitido/i,
+    );
+
+    const uploaded = await writableRepo.uploadAttachment(validPdf, 'Polizas');
+    expect(uploaded.fileUrl).toBe('https://drive.google.com/file/d/drv-123/view');
+    expect(uploaded.fileName).toBe('poliza.pdf');
+    expect(capturedBodies).toHaveLength(1);
+    const body = capturedBodies[0];
+    expect(body.action).toBe('uploadFile');
+    expect(body.category).toBe('Polizas');
+    expect(body.token).toBe('upload-tok');
+    expect(typeof body.base64Data).toBe('string');
+  });
+
+  it('enforces 4 RBAC roles and legacy role fallbacks', () => {
+    expect(normalizeRolSistema('Consulta')).toBe('Jefe Administrativo');
+    expect(normalizeRolSistema('Operación')).toBe('Encargado de Flotilla');
+    expect(normalizeRolSistema('Control de Flotilla')).toBe('Encargado de Flotilla');
+
+    const diego = getRolePermissions('Encargado de Flotilla');
+    expect(diego.defaultRoute).toBe('/operacion');
+    expect(diego.canAccessTco).toBe(false);
+    expect(diego.canAccessAdmin).toBe(true);
+    expect(diego.canManageUsers).toBe(false);
+    expect(diego.canWrite).toBe(true);
+    expect(diego.canImpersonate).toBe(false);
+
+    const flavio = getRolePermissions('Jefe Administrativo');
+    expect(flavio.defaultRoute).toBe('/');
+    expect(flavio.canAccessTco).toBe(true);
+    expect(flavio.canAccessOperacion).toBe(true);
+    expect(flavio.canAccessAdmin).toBe(true);
+    expect(flavio.canManageUsers).toBe(false);
+    expect(flavio.canWrite).toBe(false);
+
+    const julio = getRolePermissions('Dirección General');
+    expect(julio.defaultRoute).toBe('/');
+    expect(julio.canAccessTco).toBe(true);
+    expect(julio.canAccessOperacion).toBe(false);
+    expect(julio.canAccessAdmin).toBe(false);
+    expect(julio.canAccessReportes).toBe(true);
+    expect(julio.canWrite).toBe(false);
+
+    const felipe = getRolePermissions('Dirección de Proyectos');
+    expect(felipe.defaultRoute).toBe('/');
+    expect(felipe.canManageUsers).toBe(true);
+    expect(felipe.canImpersonate).toBe(true);
+    expect(felipe.canWrite).toBe(true);
   });
 });

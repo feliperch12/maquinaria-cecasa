@@ -8,9 +8,15 @@ import type {
   Unidad,
 } from '../types';
 import {
+  buildMonthsEndingAt,
   calcAnnualizedInsurance,
   calcBudgetDeviations,
+  calcComparativePivotReport,
+  calcExpensesDetailedReport,
+  calcExpensesSummaryReport,
+  calcFuelDetailedReport,
   calcFuelMetrics,
+  calcFuelSummaryReport,
   calcMonthlyPivot,
   calcProratedInsurance,
   calcReminders,
@@ -480,5 +486,193 @@ describe('calcReminders and sortChronologicallyDesc', () => {
     ];
     const sorted = sortChronologicallyDesc(items);
     expect(sorted.map((i) => i.id)).toEqual([2, 4, 1, 3]);
+  });
+});
+
+describe('Reportes PDF pure calculations (8 AppSheet variants)', () => {
+  const choferes: Chofer[] = [
+    {
+      ID_Chofer: 'CH-01',
+      Nombre_Completo: 'Felipe Rivera',
+      Fecha_Nacimiento: '1984-05-18',
+      Domicilio: 'Colima',
+      Fecha_Licencia: '2027-08-20',
+      Tipo_Licencia: 'Tipo A',
+      Tipo_Sangre: 'O+',
+      Telefono: '3121458890',
+      Area: 'Proyectos',
+      Licencia: 'LIC-01',
+    },
+  ];
+
+  const fuel: RegistroCombustible[] = [
+    {
+      ID_Registro: 'FC-1',
+      Fecha: '2026-10-10',
+      Folio_Nota: 'F-10',
+      ID_Unidad: 'U-01',
+      ID_Chofer: 'CH-01',
+      Litros: 50,
+      Precio: 24,
+      Km_Actual: 68000,
+      Km_Anterior: 67500,
+    },
+    {
+      ID_Registro: 'FC-2',
+      Fecha: '2026-12-05',
+      Folio_Nota: 'F-12',
+      ID_Unidad: 'U-01',
+      ID_Chofer: 'CH-01',
+      Litros: 40,
+      Precio: 25,
+      Km_Actual: 68500,
+      Km_Anterior: 68000,
+    },
+    {
+      ID_Registro: 'FC-3',
+      Fecha: '2026-07-15',
+      Folio_Nota: 'F-07',
+      ID_Unidad: 'U-02',
+      ID_Chofer: 'CH-01',
+      Litros: 100,
+      Precio: 25,
+      Km_Actual: 4200,
+      Km_Anterior: 4100,
+    },
+  ];
+
+  const gastos: RegistroGasto[] = [
+    {
+      ID_Registro: 'RG-1',
+      Fecha: '2026-10-12',
+      ID_Unidad: 'U-01',
+      Proveedor: 'Taller Sur',
+      Tipo: 'Servicios',
+      Documento: 'Factura',
+      Folio_Documento: 'FAC-1',
+      Descripcion: 'Afinación',
+      Importe: 3000,
+    },
+    {
+      ID_Registro: 'RG-2',
+      Fecha: '2026-12-02',
+      ID_Unidad: 'U-02',
+      Proveedor: 'Llantas Pacífico',
+      Tipo: 'Llantas',
+      Documento: 'Factura',
+      Folio_Documento: 'FAC-2',
+      Descripcion: 'Llantas traseras',
+      Importe: 9000,
+    },
+    {
+      ID_Registro: 'RG-3',
+      Fecha: '2026-07-20',
+      ID_Unidad: 'U-01',
+      Proveedor: 'Refaccionaria',
+      Tipo: 'Refacciones',
+      Documento: 'Nota',
+      Folio_Documento: 'FAC-0',
+      Descripcion: 'Filtro aire',
+      Importe: 1500,
+    },
+  ];
+
+  it('builds 3M and 6M closing month windows cleanly', () => {
+    const r3 = buildMonthsEndingAt('2026-12', 3);
+    expect(r3.months).toEqual(['2026-10', '2026-11', '2026-12']);
+    expect(r3.startIso).toBe('2026-10-01');
+    expect(r3.endIso).toBe('2026-12-31');
+
+    const r6 = buildMonthsEndingAt('2026-12', 6);
+    expect(r6.months).toEqual([
+      '2026-07',
+      '2026-08',
+      '2026-09',
+      '2026-10',
+      '2026-11',
+      '2026-12',
+    ]);
+    expect(r6.startIso).toBe('2026-07-01');
+  });
+
+  it('computes Combustible Resumen and Detallado reports with subtotals and grand total', () => {
+    const summary = calcFuelSummaryReport(sampleUnits, fuel, '2026-10-01', '2026-12-31');
+    expect(summary.rows).toHaveLength(1);
+    expect(summary.rows[0].unidad.ID_Unidad).toBe('U-01');
+    expect(summary.rows[0].cargas).toBe(2);
+    expect(summary.totalLitros).toBe(90);
+    expect(summary.totalImporte).toBe(2200);
+    expect(summary.totalRecorrido).toBe(1000);
+    expect(summary.rows[0].participacionPct).toBe(100);
+
+    const detailed = calcFuelDetailedReport(
+      sampleUnits,
+      choferes,
+      fuel,
+      '2026-10-01',
+      '2026-12-31',
+    );
+    expect(detailed.rows).toHaveLength(2);
+    expect(detailed.rows[0].registro.Folio_Nota).toBe('F-10');
+    expect(detailed.rows[1].registro.Folio_Nota).toBe('F-12');
+    expect(detailed.unitSubtotals).toHaveLength(1);
+    expect(detailed.grandTotalImporte).toBe(2200);
+  });
+
+  it('computes Gastos Resumen and Detallado reports', () => {
+    const summary = calcExpensesSummaryReport(
+      sampleUnits,
+      gastos,
+      '2026-10-01',
+      '2026-12-31',
+    );
+    expect(summary.totalRegistros).toBe(2);
+    expect(summary.totalImporte).toBe(12000);
+    expect(summary.byUnit[0].unidad.ID_Unidad).toBe('U-02');
+    expect(summary.byUnit[0].participacionPct).toBe(75);
+    expect(summary.byTipo.map((t) => t.tipo)).toEqual(['Llantas', 'Servicios']);
+
+    const detailed = calcExpensesDetailedReport(
+      sampleUnits,
+      gastos,
+      '2026-10-01',
+      '2026-12-31',
+    );
+    expect(detailed.rows).toHaveLength(2);
+    expect(detailed.unitSubtotals).toHaveLength(2);
+    expect(detailed.grandTotalImporte).toBe(12000);
+  });
+
+  it('computes Trimestral (3M) and Semestral (6M) comparative pivots for Combustible and Gastos', () => {
+    const fuel3M = calcComparativePivotReport(
+      sampleUnits,
+      fuel,
+      gastos,
+      'combustible',
+      '2026-12',
+      3,
+    );
+    expect(fuel3M.months).toEqual(['2026-10', '2026-11', '2026-12']);
+    expect(fuel3M.grandTotal).toBe(2200);
+    expect(fuel3M.rows[0].monthlyTotals['2026-10']).toBe(1200);
+    expect(fuel3M.rows[0].monthlyTotals['2026-12']).toBe(1000);
+
+    const gastos6MByTipo = calcComparativePivotReport(
+      sampleUnits,
+      fuel,
+      gastos,
+      'gastos',
+      '2026-12',
+      6,
+      'tipo',
+    );
+    expect(gastos6MByTipo.months).toHaveLength(6);
+    expect(gastos6MByTipo.grandTotal).toBe(13500);
+    expect(gastos6MByTipo.grandPromedioMensual).toBe(2250);
+    expect(gastos6MByTipo.rows.map((r) => r.label)).toEqual([
+      'Llantas',
+      'Servicios',
+      'Refacciones',
+    ]);
   });
 });

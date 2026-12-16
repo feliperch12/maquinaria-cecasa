@@ -216,7 +216,7 @@ function DonutCard({
 }
 
 export function InicioPage(): React.JSX.Element {
-  const { data, filteredUnidades, periodRange, horizon, isDark } = useAppContext();
+  const { data, filteredUnidades, periodRange, horizon, isDark, permissions } = useAppContext();
   const navigate = useNavigate();
 
   const [reminderFilter, setReminderFilter] = useState<ReminderFilter>('todos');
@@ -422,7 +422,20 @@ export function InicioPage(): React.JSX.Element {
     }));
   }, [fuelInPeriod, unitById]);
 
+  const canAttendAlert = (alerta: AlertaItem): boolean => {
+    if (alerta.categoria === 'licencia') {
+      return permissions.canAccessAdmin;
+    }
+    if (alerta.categoria === 'poliza') {
+      return permissions.canAccessFlotilla;
+    }
+    return permissions.canAccessOperacion;
+  };
+
   const handleAttendAlert = (alerta: AlertaItem): void => {
+    if (!canAttendAlert(alerta)) {
+      return;
+    }
     if (alerta.categoria === 'licencia') {
       navigate('/administracion', {
         state: { focusId: alerta.entidadId, tab: 'choferes' },
@@ -507,8 +520,8 @@ export function InicioPage(): React.JSX.Element {
         aria-label="Centro de Recordatorios"
         className="rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] p-5 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]"
       >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0 flex-1">
             <h2 className="text-sm font-semibold text-[#26292B] dark:text-[#F1F5F9]">
               Centro de Recordatorios
             </h2>
@@ -520,7 +533,7 @@ export function InicioPage(): React.JSX.Element {
           <div
             role="tablist"
             aria-label="Filtrar recordatorios por categoría"
-            className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] p-1 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#0B0F19]"
+            className="inline-flex shrink-0 flex-wrap items-center gap-0.5 rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] p-1 lg:flex-nowrap dark:border-[rgba(255,255,255,0.08)] dark:bg-[#0B0F19]"
           >
             {reminderTabs.map((tab) => {
               const isActive = reminderFilter === tab.id;
@@ -531,7 +544,7 @@ export function InicioPage(): React.JSX.Element {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setReminderFilter(tab.id)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                  className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
                     isActive
                       ? 'bg-[#003557] text-white dark:bg-[#1E7A9E]'
                       : 'text-[#58595B] hover:bg-[#EDF4F8] hover:text-[#26292B] dark:text-[#94A3B8] dark:hover:bg-[#192234] dark:hover:text-[#F1F5F9]'
@@ -586,14 +599,16 @@ export function InicioPage(): React.JSX.Element {
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleAttendAlert(alerta)}
-                  className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[4px] border border-[rgba(0,53,87,0.18)] bg-[#EDF4F8] px-3 text-xs font-semibold text-[#003557] transition-colors hover:bg-[#003557] hover:text-white dark:border-[#1E7A9E]/35 dark:bg-[#0F273B] dark:text-[#BAE6FD] dark:hover:bg-[#1E7A9E] dark:hover:text-white"
-                >
-                  <span>Atender</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
+                {canAttendAlert(alerta) ? (
+                  <button
+                    type="button"
+                    onClick={() => handleAttendAlert(alerta)}
+                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[4px] border border-[rgba(0,53,87,0.18)] bg-[#EDF4F8] px-3 text-xs font-semibold text-[#003557] transition-colors hover:bg-[#003557] hover:text-white dark:border-[#1E7A9E]/35 dark:bg-[#0F273B] dark:text-[#BAE6FD] dark:hover:bg-[#1E7A9E] dark:hover:text-white"
+                  >
+                    <span>Atender</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                ) : null}
               </div>
             ))}
           </div>

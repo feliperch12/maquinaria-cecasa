@@ -1,4 +1,5 @@
 import type {
+  AttachmentCategory,
   Bidon,
   Chofer,
   MaquinariaDataset,
@@ -8,6 +9,7 @@ import type {
   RegistroMantenimiento,
   Seguro,
   Unidad,
+  UploadAttachmentResult,
   UsuarioSistema,
 } from '../types';
 
@@ -70,4 +72,46 @@ export interface DataRepository {
   updateUsuario(usuario: UsuarioSistema): Promise<UsuarioSistema>;
   updateUserPin(userId: string, newPin: string): Promise<UsuarioSistema>;
   deleteUsuario(userId: string): Promise<void>;
+
+  // Archivos adjuntos (Google Drive)
+  uploadAttachment(file: File, category: AttachmentCategory): Promise<UploadAttachmentResult>;
+}
+
+export const MAX_ATTACHMENT_BYTES = 8 * 1024 * 1024;
+export const ALLOWED_ATTACHMENT_MIME_TYPES = [
+  'application/pdf',
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+] as const;
+
+export function validateAttachmentFile(file: File): void {
+  if (!file) {
+    throw new Error('Selecciona un archivo válido para subir.');
+  }
+  const mime = String(file.type || '').trim().toLowerCase();
+  const isAllowedMime = (ALLOWED_ATTACHMENT_MIME_TYPES as readonly string[]).includes(mime);
+  if (!isAllowedMime) {
+    throw new Error(
+      'Formato no permitido. Solo se aceptan archivos PDF, JPG, PNG o WEBP.',
+    );
+  }
+  if (file.size <= 0) {
+    throw new Error('El archivo seleccionado está vacío.');
+  }
+  if (file.size > MAX_ATTACHMENT_BYTES) {
+    throw new Error('El archivo supera el tamaño máximo permitido de 8 MB.');
+  }
+}
+
+export async function encodeFileToBase64(file: File): Promise<string> {
+  const buffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  const chunkSize = 0x8000;
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const chunk = bytes.subarray(i, i + chunkSize);
+    binary += String.fromCharCode(...chunk);
+  }
+  return btoa(binary);
 }

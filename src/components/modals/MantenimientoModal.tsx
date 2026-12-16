@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type FormEvent } from 'react';
 import { TIPOS_MANTENIMIENTO } from '../../constants/catalogs';
 import { useAppContext } from '../../context/AppContext';
 import type { RegistroMantenimiento, TipoMantenimiento, Unidad } from '../../types';
+import { FileUploadField } from '../ui/FileUploadField';
 import {
   Modal,
   MODAL_GRID_2_CLASS,
@@ -303,16 +304,14 @@ export function MantenimientoModal({
           </div>
 
           <div className="sm:col-span-2">
-            <label htmlFor={`${formId}-factura`} className={MODAL_LABEL_CLASS}>
-              Factura / Orden de trabajo
-            </label>
-            <input
+            <FileUploadField
               id={`${formId}-factura`}
-              type="text"
+              label="Factura / Orden de trabajo"
               value={form.Factura}
-              onChange={(e) => setForm((prev) => ({ ...prev, Factura: e.target.value }))}
-              placeholder="Folio de factura o referencia"
-              className={MODAL_INPUT_CLASS}
+              onChange={(nextValue) => setForm((prev) => ({ ...prev, Factura: nextValue }))}
+              category="Facturas_Mantenimiento"
+              placeholder="Folio de factura, ruta AppSheet o enlace de Drive"
+              disabled={submitting}
             />
           </div>
         </div>

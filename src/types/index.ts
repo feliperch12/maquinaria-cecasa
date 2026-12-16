@@ -59,10 +59,23 @@ export type TipoGasto =
 export type TipoMantenimiento = 'Preventivo' | 'Correctivo';
 
 export type RolSistema =
-  | 'Dirección General'
   | 'Dirección de Proyectos'
-  | 'Control de Flotilla'
-  | 'Consulta';
+  | 'Dirección General'
+  | 'Jefe Administrativo'
+  | 'Encargado de Flotilla';
+
+export type AttachmentCategory =
+  | 'Facturas_Unidades'
+  | 'Polizas'
+  | 'Licencias'
+  | 'Comprobantes_Gastos'
+  | 'Facturas_Mantenimiento';
+
+export interface UploadAttachmentResult {
+  fileUrl: string;
+  fileName: string;
+  fileId?: string;
+}
 
 export type TimeHorizon = '1M' | '3M' | '6M' | '12M' | '18M';
 

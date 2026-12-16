@@ -108,10 +108,133 @@ export const TIPOS_MANTENIMIENTO: readonly TipoMantenimiento[] = [
 ] as const;
 
 export const ROLES_SISTEMA: readonly RolSistema[] = [
-  'Dirección General',
   'Dirección de Proyectos',
-  'Control de Flotilla',
-  'Consulta',
+  'Dirección General',
+  'Jefe Administrativo',
+  'Encargado de Flotilla',
 ] as const;
+
+export interface RolePermissions {
+  role: RolSistema;
+  defaultRoute: '/' | '/operacion';
+  canAccessInicio: boolean;
+  canAccessFlotilla: boolean;
+  canAccessTco: boolean;
+  canAccessOperacion: boolean;
+  canAccessReportes: boolean;
+  canAccessAdmin: boolean;
+  canManageUsers: boolean;
+  canWrite: boolean;
+  canImpersonate: boolean;
+}
+
+function normalizeRoleKey(raw: string): string {
+  return raw
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase();
+}
+
+export function normalizeRolSistema(raw: string | null | undefined): RolSistema {
+  const key = normalizeRoleKey(String(raw ?? ''));
+
+  if (
+    key === 'direccion de proyectos' ||
+    key === 'admin' ||
+    key === 'administrador'
+  ) {
+    return 'Dirección de Proyectos';
+  }
+
+  if (key === 'direccion general' || key === 'director') {
+    return 'Dirección General';
+  }
+
+  if (
+    key === 'jefe administrativo' ||
+    key === 'consulta' ||
+    key === 'lectura' ||
+    key === 'gerente'
+  ) {
+    return 'Jefe Administrativo';
+  }
+
+  if (
+    key === 'encargado de flotilla' ||
+    key === 'control de flotilla' ||
+    key === 'operacion' ||
+    key === 'operativo' ||
+    key === 'jefe_area'
+  ) {
+    return 'Encargado de Flotilla';
+  }
+
+  return 'Jefe Administrativo';
+}
+
+export function getRolePermissions(rol: string | null | undefined): RolePermissions {
+  const normalized = normalizeRolSistema(rol);
+
+  switch (normalized) {
+    case 'Dirección de Proyectos':
+      return {
+        role: normalized,
+        defaultRoute: '/',
+        canAccessInicio: true,
+        canAccessFlotilla: true,
+        canAccessTco: true,
+        canAccessOperacion: true,
+        canAccessReportes: true,
+        canAccessAdmin: true,
+        canManageUsers: true,
+        canWrite: true,
+        canImpersonate: true,
+      };
+    case 'Dirección General':
+      return {
+        role: normalized,
+        defaultRoute: '/',
+        canAccessInicio: true,
+        canAccessFlotilla: true,
+        canAccessTco: true,
+        canAccessOperacion: false,
+        canAccessReportes: true,
+        canAccessAdmin: false,
+        canManageUsers: false,
+        canWrite: false,
+        canImpersonate: false,
+      };
+    case 'Encargado de Flotilla':
+      return {
+        role: normalized,
+        defaultRoute: '/operacion',
+        canAccessInicio: true,
+        canAccessFlotilla: true,
+        canAccessTco: false,
+        canAccessOperacion: true,
+        canAccessReportes: true,
+        canAccessAdmin: true,
+        canManageUsers: false,
+        canWrite: true,
+        canImpersonate: false,
+      };
+    case 'Jefe Administrativo':
+    default:
+      return {
+        role: 'Jefe Administrativo',
+        defaultRoute: '/',
+        canAccessInicio: true,
+        canAccessFlotilla: true,
+        canAccessTco: true,
+        canAccessOperacion: true,
+        canAccessReportes: true,
+        canAccessAdmin: true,
+        canManageUsers: false,
+        canWrite: false,
+        canImpersonate: false,
+      };
+  }
+}
 
 export const TIME_HORIZONS: readonly TimeHorizon[] = ['1M', '3M', '6M', '12M', '18M'] as const;

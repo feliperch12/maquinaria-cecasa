@@ -17,7 +17,12 @@ import {
   createDataRepository,
   SheetsRepository,
 } from '../repositories/SheetsRepository';
+import {
+  getRolePermissions,
+  type RolePermissions,
+} from '../constants/catalogs';
 import type {
+  AttachmentCategory,
   Bidon,
   Chofer,
   MaquinariaDataset,
@@ -31,6 +36,7 @@ import type {
   ToastMessage,
   ToastType,
   Unidad,
+  UploadAttachmentResult,
   UsuarioSistema,
 } from '../types';
 import { getPeriodRange, type PeriodRange } from '../utils/calculations';
@@ -82,12 +88,15 @@ export interface AppContextValue {
   effectiveUser: UsuarioSistema | null;
   setImpersonatedUserId: (userId: string | null) => void;
   isRestoringSession: boolean;
+  permissions: RolePermissions;
   readOnly: boolean;
   canAccessAdmin: boolean;
+  canManageUsers: boolean;
   login: (identifier: string, pin: string, rememberDevice: boolean) => Promise<LoginResult>;
   demoLogin: () => void;
   logout: () => void;
   changePin: (newPin: string) => Promise<{ ok: boolean; error?: string }>;
+  uploadAttachment: (file: File, category: AttachmentCategory) => Promise<UploadAttachmentResult>;
 
   // Acciones rápidas / Toasts
   quickActionOpen: boolean;
@@ -331,11 +340,13 @@ export function AppProvider({
   }, [data.usuarios, impersonatedUserId, authenticatedUser]);
 
   const effectiveUser = impersonatedUser ?? authenticatedUser;
-  const readOnly = sheetsReadOnly || effectiveUser?.ROL === 'Consulta';
-  const canAccessAdmin =
-    effectiveUser?.ROL === 'Dirección General' ||
-    effectiveUser?.ROL === 'Dirección de Proyectos' ||
-    effectiveUser?.ROL === 'Control de Flotilla';
+  const permissions = useMemo(
+    () => getRolePermissions(effectiveUser?.ROL),
+    [effectiveUser?.ROL],
+  );
+  const readOnly = sheetsReadOnly || !permissions.canWrite;
+  const canAccessAdmin = permissions.canAccessAdmin;
+  const canManageUsers = permissions.canManageUsers;
 
   const periodRange = useMemo(
     () => getPeriodRange(horizon, REFERENCE_CUTOFF_DATE),
@@ -472,10 +483,27 @@ export function AppProvider({
         'Google Sheets — Solo lectura: las modificaciones están deshabilitadas por seguridad.',
       );
     }
-    if (effectiveUser?.ROL === 'Consulta') {
-      throw new Error('Modo consulta activo: tu rol no permite modificar registros.');
+    if (!permissions.canWrite) {
+      throw new Error(
+        `Tu rol (${permissions.role}) es de solo consulta y no permite modificar registros.`,
+      );
     }
-  }, [sheetsReadOnly, effectiveUser?.ROL]);
+  }, [sheetsReadOnly, permissions.canWrite, permissions.role]);
+
+  const ensureCanManageUsers = useCallback((): void => {
+    ensureWritable();
+    if (!permissions.canManageUsers) {
+      throw new Error('Solo Dirección de Proyectos puede administrar usuarios y roles.');
+    }
+  }, [ensureWritable, permissions.canManageUsers]);
+
+  const uploadAttachment = useCallback(
+    async (file: File, category: AttachmentCategory): Promise<UploadAttachmentResult> => {
+      ensureWritable();
+      return repo.uploadAttachment(file, category);
+    },
+    [ensureWritable, repo],
+  );
 
   const applyOptimisticMutation = useCallback(
     async <T,>(
@@ -531,12 +559,15 @@ export function AppProvider({
     effectiveUser,
     setImpersonatedUserId,
     isRestoringSession,
+    permissions,
     readOnly,
     canAccessAdmin,
+    canManageUsers,
     login,
     demoLogin,
     logout,
     changePin,
+    uploadAttachment,
     quickActionOpen,
     setQuickActionOpen,
     toasts,
@@ -782,17 +813,20 @@ export function AppProvider({
         () => repo.deleteRegistroMantenimiento(id),
         'Mantenimiento eliminado',
       ),
-    createUsuario: (u) =>
-      applyOptimisticMutation(
+    createUsuario: (u) => {
+      ensureCanManageUsers();
+      return applyOptimisticMutation(
         (prev) => ({
           ...prev,
           usuarios: [...prev.usuarios, { ...u, ID_USUARIO: u.ID_USUARIO ?? 'temp' }],
         }),
         () => repo.createUsuario(u),
         'Usuario registrado',
-      ),
-    updateUsuario: (u) =>
-      applyOptimisticMutation(
+      );
+    },
+    updateUsuario: (u) => {
+      ensureCanManageUsers();
+      return applyOptimisticMutation(
         (prev) => ({
           ...prev,
           usuarios: prev.usuarios.map((item) =>
@@ -801,16 +835,19 @@ export function AppProvider({
         }),
         () => repo.updateUsuario(u),
         'Usuario actualizado',
-      ),
-    deleteUsuario: (id) =>
-      applyOptimisticMutation(
+      );
+    },
+    deleteUsuario: (id) => {
+      ensureCanManageUsers();
+      return applyOptimisticMutation(
         (prev) => ({
           ...prev,
           usuarios: prev.usuarios.filter((item) => item.ID_USUARIO !== id),
         }),
         () => repo.deleteUsuario(id),
         'Usuario eliminado',
-      ),
+      );
+    },
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

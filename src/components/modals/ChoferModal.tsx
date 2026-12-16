@@ -6,6 +6,7 @@ import {
 } from '../../constants/catalogs';
 import { useAppContext } from '../../context/AppContext';
 import type { AreaCatalogo, Chofer, TipoLicencia, TipoSangre } from '../../types';
+import { FileUploadField } from '../ui/FileUploadField';
 import {
   Modal,
   MODAL_GRID_2_CLASS,
@@ -213,18 +214,16 @@ export function ChoferModal({
             />
           </div>
 
-          <div>
-            <label htmlFor={`${formId}-licencia`} className={MODAL_LABEL_CLASS}>
-              Número de licencia *
-            </label>
-            <input
+          <div className="sm:col-span-2">
+            <FileUploadField
               id={`${formId}-licencia`}
-              type="text"
-              required
+              label="Licencia (folio o archivo digital)"
               value={form.Licencia}
-              onChange={(e) => setForm((prev) => ({ ...prev, Licencia: e.target.value }))}
-              placeholder="Ej. LIC-COL-98412"
-              className={MODAL_INPUT_CLASS}
+              onChange={(nextValue) => setForm((prev) => ({ ...prev, Licencia: nextValue }))}
+              category="Licencias"
+              placeholder="Ej. LIC-COL-98412 o sube el PDF/imagen de licencia"
+              required
+              disabled={submitting}
             />
           </div>
 
@@ -287,7 +286,7 @@ export function ChoferModal({
             </select>
           </div>
 
-          <div className="sm:col-span-2">
+          <div>
             <label htmlFor={`${formId}-area`} className={MODAL_LABEL_CLASS}>
               Área asignada
             </label>

@@ -90,16 +90,58 @@ var CAT_USUARIOS_HEADERS = [
   'ES_JEFE_AREA',
 ];
 
-var SEED_USER = {
-  ID_USUARIO: 'USR-001',
-  NOMBRE_COMPLETO: 'Ing. Felipe Rivera',
-  EMAIL: 'frivera@equipocecasa.com',
-  ROL: 'Dirección de Proyectos',
-  ACTIVO: true,
-  PIN_ACCESO: '1234',
-  AREA: 'Proyectos',
-  ES_JEFE_AREA: true,
-};
+var SEED_USERS = [
+  {
+    ID_USUARIO: 'USR-001',
+    NOMBRE_COMPLETO: 'Ing. Felipe Rivera',
+    EMAIL: 'frivera@equipocecasa.com',
+    ROL: 'Dirección de Proyectos',
+    ACTIVO: true,
+    PIN_ACCESO: '1234',
+    AREA: 'Proyectos',
+    ES_JEFE_AREA: true,
+  },
+  {
+    ID_USUARIO: 'USR-002',
+    NOMBRE_COMPLETO: 'C.P. Julio Ceballos',
+    EMAIL: 'jceballos@equipocecasa.com',
+    ROL: 'Dirección General',
+    ACTIVO: true,
+    PIN_ACCESO: '2026',
+    AREA: 'Administración',
+    ES_JEFE_AREA: true,
+  },
+  {
+    ID_USUARIO: 'USR-003',
+    NOMBRE_COMPLETO: 'Flavio',
+    EMAIL: 'flavio@equipocecasa.com',
+    ROL: 'Jefe Administrativo',
+    ACTIVO: true,
+    PIN_ACCESO: '3333',
+    AREA: 'Administración',
+    ES_JEFE_AREA: true,
+  },
+  {
+    ID_USUARIO: 'USR-004',
+    NOMBRE_COMPLETO: 'Diego',
+    EMAIL: 'diego@equipocecasa.com',
+    ROL: 'Encargado de Flotilla',
+    ACTIVO: true,
+    PIN_ACCESO: '4321',
+    AREA: 'Maquinaria',
+    ES_JEFE_AREA: false,
+  },
+];
+
+var DRIVE_ROOT_FOLDER_NAME = 'Maquinaria_CECASA_Archivos';
+
+var ALLOWED_UPLOAD_CATEGORIES = [
+  'Facturas_Unidades',
+  'Polizas',
+  'Licencias',
+  'Comprobantes_Gastos',
+  'Facturas_Mantenimiento',
+];
 
 function doGet(e) {
   try {
@@ -161,6 +203,11 @@ function doPost(e) {
       if (action === 'ensureUsersSheet') {
         var ensureResult = ensureUsersSheet_();
         return jsonResponse_(ensureResult);
+      }
+
+      if (action === 'uploadFile') {
+        var uploadResult = uploadFileToDrive_(payload);
+        return jsonResponse_(uploadResult);
       }
 
       var sheetName = String(payload.sheet || '').trim();
@@ -242,11 +289,11 @@ function readAllSheets_() {
 
     if (sheetName === 'CAT_USUARIOS') {
       if (!sheet) {
-        result[config.key] = [cloneSeedUser_()];
+        result[config.key] = cloneSeedUsers_();
         continue;
       }
       var userRows = readSheetRows_(sheet, config);
-      result[config.key] = userRows.length > 0 ? userRows : [cloneSeedUser_()];
+      result[config.key] = userRows.length > 0 ? userRows : cloneSeedUsers_();
       continue;
     }
 
@@ -456,18 +503,73 @@ function ensureUsersSheet_() {
 
   sheet = ss.insertSheet('CAT_USUARIOS');
   sheet.appendRow(CAT_USUARIOS_HEADERS);
-  sheet.appendRow([
-    SEED_USER.ID_USUARIO,
-    SEED_USER.NOMBRE_COMPLETO,
-    SEED_USER.EMAIL,
-    SEED_USER.ROL,
-    SEED_USER.ACTIVO,
-    SEED_USER.PIN_ACCESO,
-    SEED_USER.AREA,
-    SEED_USER.ES_JEFE_AREA,
-  ]);
+  for (var i = 0; i < SEED_USERS.length; i++) {
+    var usr = SEED_USERS[i];
+    sheet.appendRow([
+      usr.ID_USUARIO,
+      usr.NOMBRE_COMPLETO,
+      usr.EMAIL,
+      usr.ROL,
+      usr.ACTIVO,
+      usr.PIN_ACCESO,
+      usr.AREA,
+      usr.ES_JEFE_AREA,
+    ]);
+  }
   sheet.getRange(1, 1, 1, CAT_USUARIOS_HEADERS.length).setFontWeight('bold');
-  return { ok: true, created: true, message: 'CAT_USUARIOS creada con usuario semilla.' };
+  return { ok: true, created: true, message: 'CAT_USUARIOS creada con los 4 perfiles base.' };
+}
+
+function getOrCreateFolder_(parentFolder, folderName) {
+  var existing = parentFolder.getFoldersByName(folderName);
+  if (existing.hasNext()) {
+    return existing.next();
+  }
+  return parentFolder.createFolder(folderName);
+}
+
+function uploadFileToDrive_(payload) {
+  var rawFileName = String(payload.fileName || '').trim();
+  var mimeType = String(payload.mimeType || '').trim();
+  var base64Data = String(payload.base64Data || '').trim();
+  var category = String(payload.category || '').trim();
+
+  if (!rawFileName) {
+    throw new Error('Falta el nombre del archivo (fileName).');
+  }
+  if (!mimeType) {
+    throw new Error('Falta el tipo MIME del archivo (mimeType).');
+  }
+  if (!base64Data) {
+    throw new Error('Falta el contenido base64 del archivo (base64Data).');
+  }
+  if (ALLOWED_UPLOAD_CATEGORIES.indexOf(category) === -1) {
+    throw new Error('Categoría de archivo no permitida: "' + category + '".');
+  }
+
+  var cleanBase64 = base64Data.replace(/^data:[^;]+;base64,/i, '');
+  var decodedBytes = Utilities.base64Decode(cleanBase64);
+  var safeName = rawFileName.replace(/[\\/:*?"<>|]/g, '_');
+  var blob = Utilities.newBlob(decodedBytes, mimeType, safeName);
+
+  var rootDriveFolder = getOrCreateFolder_(DriveApp.getRootFolder(), DRIVE_ROOT_FOLDER_NAME);
+  var categoryFolder = getOrCreateFolder_(rootDriveFolder, category);
+  var file = categoryFolder.createFile(blob);
+
+  try {
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  } catch (e) {
+    try {
+      file.setSharing(DriveApp.Access.DOMAIN_WITH_LINK, DriveApp.Permission.VIEW);
+    } catch (_) {}
+  }
+
+  return {
+    ok: true,
+    fileUrl: file.getUrl(),
+    fileId: file.getId(),
+    fileName: file.getName(),
+  };
 }
 
 function applyFuelOdometerParity_(ss, record) {
@@ -701,6 +803,10 @@ function copyObject_(obj) {
   return copy;
 }
 
-function cloneSeedUser_() {
-  return copyObject_(SEED_USER);
+function cloneSeedUsers_() {
+  var list = [];
+  for (var i = 0; i < SEED_USERS.length; i++) {
+    list.push(copyObject_(SEED_USERS[i]));
+  }
+  return list;
 }

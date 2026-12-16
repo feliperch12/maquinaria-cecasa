@@ -14,6 +14,7 @@ import type {
   TipoUnidad,
   Unidad,
 } from '../../types';
+import { FileUploadField } from '../ui/FileUploadField';
 import {
   Modal,
   MODAL_GRID_2_CLASS,
@@ -474,17 +475,15 @@ export function UnidadModal({
             />
           </div>
 
-          <div>
-            <label htmlFor={`${formId}-factura`} className={MODAL_LABEL_CLASS}>
-              Factura
-            </label>
-            <input
+          <div className="sm:col-span-2">
+            <FileUploadField
               id={`${formId}-factura`}
-              type="text"
+              label="Factura"
               value={form.Factura}
-              onChange={(e) => setForm((prev) => ({ ...prev, Factura: e.target.value }))}
-              placeholder="Folio o referencia de factura"
-              className={MODAL_INPUT_CLASS}
+              onChange={(nextValue) => setForm((prev) => ({ ...prev, Factura: nextValue }))}
+              category="Facturas_Unidades"
+              placeholder="Folio, ruta AppSheet o enlace de Drive"
+              disabled={submitting}
             />
           </div>
 

@@ -6,6 +6,7 @@ import {
 } from '../../constants/catalogs';
 import { useAppContext } from '../../context/AppContext';
 import type { CoberturaSeguro, Seguro, TipoSeguro, TipoVigencia } from '../../types';
+import { FileUploadField } from '../ui/FileUploadField';
 import {
   Modal,
   MODAL_GRID_2_CLASS,
@@ -406,16 +407,16 @@ export function SeguroModal({
           </div>
 
           <div className="sm:col-span-2">
-            <label htmlFor={`${formId}-archivo`} className={MODAL_LABEL_CLASS}>
-              Referencia de archivo de póliza
-            </label>
-            <input
+            <FileUploadField
               id={`${formId}-archivo`}
-              type="text"
+              label="Archivo de póliza"
               value={form.Poliza_Archivo}
-              onChange={(e) => setForm((prev) => ({ ...prev, Poliza_Archivo: e.target.value }))}
+              onChange={(nextValue) =>
+                setForm((prev) => ({ ...prev, Poliza_Archivo: nextValue }))
+              }
+              category="Polizas"
               placeholder="Ej. poliza_pu001_2026.pdf o enlace de Drive"
-              className={MODAL_INPUT_CLASS}
+              disabled={submitting}
             />
           </div>
 

@@ -43,7 +43,7 @@ function createInitialState(initialData?: UsuarioSistema | null): UsuarioFormSta
   return {
     NOMBRE_COMPLETO: '',
     EMAIL: '',
-    ROL: ROLES_SISTEMA[2], // Control de Flotilla
+    ROL: ROLES_SISTEMA[3], // Encargado de Flotilla
     AREA: 'Maquinaria',
     PIN_ACCESO: '',
     ACTIVO: true,

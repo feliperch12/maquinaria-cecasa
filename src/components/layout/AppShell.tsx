@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   BarChart3,
+  FileText,
   Fuel,
   KeyRound,
   LayoutDashboard,
@@ -14,7 +15,7 @@ import {
   Sun,
   Truck,
 } from 'lucide-react';
-import { TIME_HORIZONS, TIPOS_UNIDAD } from '../../constants/catalogs';
+import { TIME_HORIZONS, TIPOS_UNIDAD, type RolePermissions } from '../../constants/catalogs';
 import { useAppContext } from '../../context/AppContext';
 import type { TipoUnidad } from '../../types';
 import { ChangePinModal } from '../auth/ChangePinModal';
@@ -34,15 +35,16 @@ interface NavItem {
   to: string;
   label: string;
   icon: typeof LayoutDashboard;
-  requiresAdmin?: boolean;
+  isVisible: (perms: RolePermissions) => boolean;
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
-  { to: '/', label: 'Inicio', icon: LayoutDashboard },
-  { to: '/flotilla', label: 'Flotilla y Seguros', icon: Truck },
-  { to: '/tco', label: 'Tabulador TCO', icon: BarChart3 },
-  { to: '/operacion', label: 'Operación Diaria', icon: Fuel },
-  { to: '/administracion', label: 'Administración', icon: Settings, requiresAdmin: true },
+  { to: '/', label: 'Inicio', icon: LayoutDashboard, isVisible: (p) => p.canAccessInicio },
+  { to: '/flotilla', label: 'Flotilla y Seguros', icon: Truck, isVisible: (p) => p.canAccessFlotilla },
+  { to: '/tco', label: 'Tabulador TCO', icon: BarChart3, isVisible: (p) => p.canAccessTco },
+  { to: '/operacion', label: 'Operación Diaria', icon: Fuel, isVisible: (p) => p.canAccessOperacion },
+  { to: '/reportes', label: 'Reportes PDF', icon: FileText, isVisible: (p) => p.canAccessReportes },
+  { to: '/administracion', label: 'Administración', icon: Settings, isVisible: (p) => p.canAccessAdmin },
 ];
 
 const TIPO_UNIDAD_OPTIONS: readonly MultiSelectOption<TipoUnidad>[] = TIPOS_UNIDAD.map(
@@ -78,7 +80,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
     sheetsReadOnly,
     isSyncing,
     syncNow,
-    canAccessAdmin,
+    permissions,
     logout,
     changePin,
     quickActionOpen,
@@ -89,8 +91,8 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
   const [pinModalOpen, setPinModalOpen] = useState<boolean>(false);
 
   const visibleNavItems = useMemo(
-    () => NAV_ITEMS.filter((item) => !item.requiresAdmin || canAccessAdmin),
-    [canAccessAdmin],
+    () => NAV_ITEMS.filter((item) => item.isVisible(permissions)),
+    [permissions],
   );
 
   const connectionMode = isSheetsMode
@@ -386,7 +388,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
           message={
             sheetsReadOnly
               ? 'Google Sheets — Solo lectura: los datos están sincronizados en vivo pero las modificaciones están bloqueadas por seguridad.'
-              : undefined
+              : `Modo consulta (${permissions.role}): puedes revisar información y generar reportes PDF/CSV sin modificar registros.`
           }
         />
 
@@ -398,7 +400,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
         onClose={() => setPinModalOpen(false)}
         currentUser={authenticatedUser}
         onSubmit={changePin}
-        isReadOnly={readOnly}
+        isReadOnly={sheetsReadOnly}
       />
       <QuickActionModal
         open={quickActionOpen}

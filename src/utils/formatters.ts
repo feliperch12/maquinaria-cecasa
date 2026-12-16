@@ -124,7 +124,7 @@ export function parseAttachmentRef(value: string | null | undefined): ParsedAtta
   if (!display) {
     return { kind: 'empty', raw: '', label: '—' };
   }
-  if (/^https?:\/\//i.test(display)) {
+  if (/^https?:\/\//i.test(display) || /^data:/i.test(display)) {
     return { kind: 'url', raw: display, label: 'Ver archivo' };
   }
   const looksLikeAppSheetPath =

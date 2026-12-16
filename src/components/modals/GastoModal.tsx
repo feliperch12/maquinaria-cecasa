@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type FormEvent } from 'react';
 import { TIPOS_GASTO } from '../../constants/catalogs';
 import { useAppContext } from '../../context/AppContext';
 import type { RegistroGasto, TipoGasto } from '../../types';
+import { FileUploadField } from '../ui/FileUploadField';
 import {
   Modal,
   MODAL_GRID_2_CLASS,
@@ -283,16 +284,16 @@ export function GastoModal({
           </div>
 
           <div className="sm:col-span-2">
-            <label htmlFor={`${formId}-documento`} className={MODAL_LABEL_CLASS}>
-              Documento / Comprobante
-            </label>
-            <input
+            <FileUploadField
               id={`${formId}-documento`}
-              type="text"
+              label="Documento / Comprobante"
               value={form.Documento}
-              onChange={(e) => setForm((prev) => ({ ...prev, Documento: e.target.value }))}
-              placeholder="Ej. Factura, Nota de remisión o enlace de archivo"
-              className={MODAL_INPUT_CLASS}
+              onChange={(nextValue) =>
+                setForm((prev) => ({ ...prev, Documento: nextValue }))
+              }
+              category="Comprobantes_Gastos"
+              placeholder="Ej. Factura, Nota de remisión o enlace de Drive"
+              disabled={submitting}
             />
           </div>
         </div>

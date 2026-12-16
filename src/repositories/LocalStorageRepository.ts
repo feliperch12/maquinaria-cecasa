@@ -1,5 +1,7 @@
+import { normalizeRolSistema } from '../constants/catalogs';
 import { createSeedDataset } from '../data/seedData';
 import type {
+  AttachmentCategory,
   Bidon,
   Chofer,
   MaquinariaDataset,
@@ -9,9 +11,14 @@ import type {
   RegistroMantenimiento,
   Seguro,
   Unidad,
+  UploadAttachmentResult,
   UsuarioSistema,
 } from '../types';
-import type { DataRepository } from './DataRepository';
+import {
+  encodeFileToBase64,
+  validateAttachmentFile,
+  type DataRepository,
+} from './DataRepository';
 
 export const MAQUINARIA_STORAGE_KEY = 'maquinaria_cecasa_db_v1';
 
@@ -41,7 +48,10 @@ function cloneDataset(data: MaquinariaDataset): MaquinariaDataset {
     registrosBidones: data.registrosBidones.map((item) => ({ ...item })),
     registrosGastos: data.registrosGastos.map((item) => ({ ...item })),
     registrosMantenimiento: data.registrosMantenimiento.map((item) => ({ ...item })),
-    usuarios: data.usuarios.map((item) => ({ ...item })),
+    usuarios: data.usuarios.map((item) => ({
+      ...item,
+      ROL: normalizeRolSistema(item.ROL),
+    })),
   };
 }
 
@@ -507,5 +517,18 @@ export class LocalStorageRepository implements DataRepository {
     const db = this.readDb();
     db.usuarios = db.usuarios.filter((u) => u.ID_USUARIO !== userId);
     this.writeDb(db);
+  }
+
+  async uploadAttachment(
+    file: File,
+    category: AttachmentCategory,
+  ): Promise<UploadAttachmentResult> {
+    validateAttachmentFile(file);
+    const base64Data = await encodeFileToBase64(file);
+    return {
+      fileUrl: `data:${file.type};base64,${base64Data}`,
+      fileName: file.name,
+      fileId: `local-${category}-${Date.now()}`,
+    };
   }
 }

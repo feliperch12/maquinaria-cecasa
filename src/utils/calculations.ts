@@ -891,3 +891,729 @@ export function calcReminders(
     unidadesSinPolizaIds,
   };
 }
+
+// ---------------------------------------------------------------------------
+// Centro de Reportes PDF (Paridad 100% con los 2 Bots de AppSheet)
+// ---------------------------------------------------------------------------
+
+export type ReportCategory = 'combustible' | 'gastos';
+export type ReportModality = 'resumen' | 'detallado' | 'trimestral' | 'semestral';
+export type ComparativeGroupBy = 'unidad' | 'tipo';
+
+export interface CustomDateRange {
+  start: Date;
+  end: Date;
+  startIso: string;
+  endIso: string;
+  weeks: number;
+  months: string[];
+}
+
+export interface ClosingMonthsRange extends CustomDateRange {
+  closingMonthKey: string;
+}
+
+export interface FuelSummaryReportRow {
+  unidad: Unidad;
+  cargas: number;
+  litros: number;
+  importe: number;
+  recorrido: number;
+  rendimientoPromedio: number | null;
+  presupuestoPeriodo: number;
+  desviacionMXN: number;
+  participacionPct: number;
+}
+
+export interface FuelSummaryReportResult {
+  startIso: string;
+  endIso: string;
+  weeks: number;
+  rows: FuelSummaryReportRow[];
+  totalCargas: number;
+  totalLitros: number;
+  totalImporte: number;
+  totalRecorrido: number;
+  totalPresupuesto: number;
+  totalDesviacion: number;
+}
+
+export interface FuelDetailedReportRow {
+  registro: RegistroCombustible;
+  unidad: Unidad | null;
+  choferNombre: string;
+  importe: number;
+  recorrido: number;
+  rendimiento: number | null;
+}
+
+export interface FuelDetailedUnitSubtotal {
+  unidadId: string;
+  codigo: string;
+  modelo: string;
+  cargas: number;
+  litros: number;
+  importe: number;
+  recorrido: number;
+}
+
+export interface FuelDetailedReportResult {
+  startIso: string;
+  endIso: string;
+  rows: FuelDetailedReportRow[];
+  unitSubtotals: FuelDetailedUnitSubtotal[];
+  grandTotalCargas: number;
+  grandTotalLitros: number;
+  grandTotalImporte: number;
+  grandTotalRecorrido: number;
+}
+
+export interface ExpenseSummaryUnitRow {
+  unidad: Unidad;
+  registros: number;
+  importe: number;
+  participacionPct: number;
+}
+
+export interface ExpenseSummaryTipoRow {
+  tipo: string;
+  registros: number;
+  importe: number;
+  participacionPct: number;
+}
+
+export interface ExpensesSummaryReportResult {
+  startIso: string;
+  endIso: string;
+  byUnit: ExpenseSummaryUnitRow[];
+  byTipo: ExpenseSummaryTipoRow[];
+  totalRegistros: number;
+  totalImporte: number;
+}
+
+export interface ExpenseDetailedReportRow {
+  gasto: RegistroGasto;
+  unidad: Unidad | null;
+  importe: number;
+}
+
+export interface ExpenseDetailedUnitSubtotal {
+  unidadId: string;
+  codigo: string;
+  modelo: string;
+  registros: number;
+  importe: number;
+}
+
+export interface ExpensesDetailedReportResult {
+  startIso: string;
+  endIso: string;
+  rows: ExpenseDetailedReportRow[];
+  unitSubtotals: ExpenseDetailedUnitSubtotal[];
+  grandTotalRegistros: number;
+  grandTotalImporte: number;
+}
+
+export interface ComparativePivotReportRow {
+  key: string;
+  label: string;
+  secondaryLabel: string;
+  monthlyTotals: Record<string, number>;
+  total: number;
+  promedioMensual: number;
+  participacionPct: number;
+}
+
+export interface ComparativePivotReportResult {
+  category: ReportCategory;
+  periodMonths: 3 | 6;
+  groupBy: ComparativeGroupBy;
+  months: string[];
+  startIso: string;
+  endIso: string;
+  rows: ComparativePivotReportRow[];
+  totalsByMonth: Record<string, number>;
+  grandTotal: number;
+  grandPromedioMensual: number;
+}
+
+export function buildCustomDateRange(
+  rawStartIso: string,
+  rawEndIso: string,
+): CustomDateRange {
+  const parsedStart = parseIsoDate(rawStartIso) ?? new Date(2026, 0, 1);
+  const parsedEnd = parseIsoDate(rawEndIso) ?? parsedStart;
+
+  const startBase =
+    parsedStart.getTime() <= parsedEnd.getTime() ? parsedStart : parsedEnd;
+  const endBase =
+    parsedStart.getTime() <= parsedEnd.getTime() ? parsedEnd : parsedStart;
+
+  const start = new Date(
+    startBase.getFullYear(),
+    startBase.getMonth(),
+    startBase.getDate(),
+    0,
+    0,
+    0,
+    0,
+  );
+  const end = new Date(
+    endBase.getFullYear(),
+    endBase.getMonth(),
+    endBase.getDate(),
+    23,
+    59,
+    59,
+    999,
+  );
+
+  const months: string[] = [];
+  const cursor = new Date(start.getFullYear(), start.getMonth(), 1);
+  const endMonth = new Date(end.getFullYear(), end.getMonth(), 1);
+  while (cursor.getTime() <= endMonth.getTime()) {
+    months.push(toMonthKey(cursor));
+    cursor.setMonth(cursor.getMonth() + 1);
+  }
+
+  const rawWeeks = (end.getTime() - start.getTime() + 1) / MS_PER_WEEK;
+  const weeks = Math.max(1, Number(rawWeeks.toFixed(2)));
+
+  return {
+    start,
+    end,
+    startIso: toIsoDateString(start),
+    endIso: toIsoDateString(end),
+    weeks,
+    months,
+  };
+}
+
+export function buildMonthsEndingAt(
+  closingMonthKey: string,
+  count: 3 | 6,
+): ClosingMonthsRange {
+  const match = /^(\d{4})-(\d{2})$/.exec(closingMonthKey.trim());
+  const baseYear = match ? Number(match[1]) : 2026;
+  const baseMonthIndex = match ? Math.max(0, Math.min(11, Number(match[2]) - 1)) : 11;
+
+  const start = new Date(baseYear, baseMonthIndex - (count - 1), 1, 0, 0, 0, 0);
+  const end = new Date(baseYear, baseMonthIndex + 1, 0, 23, 59, 59, 999);
+
+  const months: string[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const cursor = new Date(start.getFullYear(), start.getMonth() + i, 1);
+    months.push(toMonthKey(cursor));
+  }
+
+  const rawWeeks = (end.getTime() - start.getTime() + 1) / MS_PER_WEEK;
+  const weeks = Math.max(1, Number(rawWeeks.toFixed(2)));
+
+  return {
+    closingMonthKey: `${baseYear}-${String(baseMonthIndex + 1).padStart(2, '0')}`,
+    start,
+    end,
+    startIso: toIsoDateString(start),
+    endIso: toIsoDateString(end),
+    weeks,
+    months,
+  };
+}
+
+function isDateInCustomRange(isoDate: string, range: CustomDateRange): boolean {
+  const parsed = parseIsoDate(isoDate);
+  if (!parsed) {
+    return false;
+  }
+  const time = parsed.getTime();
+  return time >= range.start.getTime() && time <= range.end.getTime();
+}
+
+export function calcFuelSummaryReport(
+  unidades: readonly Unidad[],
+  combustible: readonly RegistroCombustible[],
+  startIso: string,
+  endIso: string,
+): FuelSummaryReportResult {
+  const range = buildCustomDateRange(startIso, endIso);
+  const unitSet = new Set(unidades.map((u) => u.ID_Unidad));
+  const statsByUnit = new Map<
+    string,
+    { cargas: number; litros: number; importe: number; recorrido: number }
+  >();
+
+  for (const reg of combustible) {
+    if (!unitSet.has(reg.ID_Unidad) || !isDateInCustomRange(reg.Fecha, range)) {
+      continue;
+    }
+    const metrics = calcFuelMetrics(reg);
+    const litros = Number.isFinite(reg.Litros) && reg.Litros > 0 ? reg.Litros : 0;
+    const prev = statsByUnit.get(reg.ID_Unidad) ?? {
+      cargas: 0,
+      litros: 0,
+      importe: 0,
+      recorrido: 0,
+    };
+    prev.cargas += 1;
+    prev.litros += litros;
+    prev.importe += metrics.importe;
+    prev.recorrido += metrics.recorrido;
+    statsByUnit.set(reg.ID_Unidad, prev);
+  }
+
+  const rawRows = unidades
+    .map((unidad) => {
+      const stats = statsByUnit.get(unidad.ID_Unidad) ?? {
+        cargas: 0,
+        litros: 0,
+        importe: 0,
+        recorrido: 0,
+      };
+      const weeklyBudget =
+        Number.isFinite(unidad.Presupuesto) && unidad.Presupuesto > 0
+          ? unidad.Presupuesto
+          : 0;
+      const presupuestoPeriodo = Number((weeklyBudget * range.weeks).toFixed(2));
+      const importe = Number(stats.importe.toFixed(2));
+      const litros = Number(stats.litros.toFixed(2));
+      const recorrido = Math.round(stats.recorrido);
+      const rendimientoPromedio =
+        recorrido > 0 && litros > 0 ? Number((recorrido / litros).toFixed(2)) : null;
+      const desviacionMXN = Number((importe - presupuestoPeriodo).toFixed(2));
+
+      return {
+        unidad,
+        cargas: stats.cargas,
+        litros,
+        importe,
+        recorrido,
+        rendimientoPromedio,
+        presupuestoPeriodo,
+        desviacionMXN,
+      };
+    })
+    .filter((row) => row.cargas > 0 || unidades.length === 1);
+
+  const totalImporte = Number(
+    rawRows.reduce((acc, r) => acc + r.importe, 0).toFixed(2),
+  );
+  const totalLitros = Number(
+    rawRows.reduce((acc, r) => acc + r.litros, 0).toFixed(2),
+  );
+  const totalCargas = rawRows.reduce((acc, r) => acc + r.cargas, 0);
+  const totalRecorrido = rawRows.reduce((acc, r) => acc + r.recorrido, 0);
+  const totalPresupuesto = Number(
+    rawRows.reduce((acc, r) => acc + r.presupuestoPeriodo, 0).toFixed(2),
+  );
+  const totalDesviacion = Number((totalImporte - totalPresupuesto).toFixed(2));
+
+  const rows: FuelSummaryReportRow[] = rawRows
+    .map((row) => ({
+      ...row,
+      participacionPct:
+        totalImporte > 0
+          ? Number(((row.importe / totalImporte) * 100).toFixed(1))
+          : 0,
+    }))
+    .sort((a, b) => {
+      if (b.importe !== a.importe) {
+        return b.importe - a.importe;
+      }
+      return a.unidad.Codigo.localeCompare(b.unidad.Codigo, 'es-MX');
+    });
+
+  return {
+    startIso: range.startIso,
+    endIso: range.endIso,
+    weeks: range.weeks,
+    rows,
+    totalCargas,
+    totalLitros,
+    totalImporte,
+    totalRecorrido,
+    totalPresupuesto,
+    totalDesviacion,
+  };
+}
+
+export function calcFuelDetailedReport(
+  unidades: readonly Unidad[],
+  choferes: readonly Chofer[],
+  combustible: readonly RegistroCombustible[],
+  startIso: string,
+  endIso: string,
+): FuelDetailedReportResult {
+  const range = buildCustomDateRange(startIso, endIso);
+  const unitById = new Map(unidades.map((u) => [u.ID_Unidad, u]));
+  const choferById = new Map(choferes.map((c) => [c.ID_Chofer, c]));
+
+  const filtered = combustible
+    .filter((reg) => unitById.has(reg.ID_Unidad) && isDateInCustomRange(reg.Fecha, range))
+    .slice()
+    .sort((a, b) => {
+      const dateA = parseIsoDate(a.Fecha)?.getTime() ?? 0;
+      const dateB = parseIsoDate(b.Fecha)?.getTime() ?? 0;
+      if (dateA !== dateB) {
+        return dateA - dateB;
+      }
+      return a.Folio_Nota.localeCompare(b.Folio_Nota, 'es-MX', { numeric: true });
+    });
+
+  const subtotalMap = new Map<string, FuelDetailedUnitSubtotal>();
+  let grandTotalLitros = 0;
+  let grandTotalImporte = 0;
+  let grandTotalRecorrido = 0;
+
+  const rows: FuelDetailedReportRow[] = filtered.map((registro) => {
+    const unidad = unitById.get(registro.ID_Unidad) ?? null;
+    const chofer = choferById.get(registro.ID_Chofer);
+    const metrics = calcFuelMetrics(registro);
+    const litros = Number.isFinite(registro.Litros) && registro.Litros > 0 ? registro.Litros : 0;
+
+    grandTotalLitros += litros;
+    grandTotalImporte += metrics.importe;
+    grandTotalRecorrido += metrics.recorrido;
+
+    const existing = subtotalMap.get(registro.ID_Unidad) ?? {
+      unidadId: registro.ID_Unidad,
+      codigo: unidad?.Codigo ?? registro.ID_Unidad,
+      modelo: unidad?.Modelo ?? 'Unidad',
+      cargas: 0,
+      litros: 0,
+      importe: 0,
+      recorrido: 0,
+    };
+    existing.cargas += 1;
+    existing.litros = Number((existing.litros + litros).toFixed(2));
+    existing.importe = Number((existing.importe + metrics.importe).toFixed(2));
+    existing.recorrido += metrics.recorrido;
+    subtotalMap.set(registro.ID_Unidad, existing);
+
+    return {
+      registro,
+      unidad,
+      choferNombre: chofer?.Nombre_Completo ?? (registro.ID_Chofer || 'Sin chofer'),
+      importe: metrics.importe,
+      recorrido: metrics.recorrido,
+      rendimiento: metrics.rendimiento,
+    };
+  });
+
+  const unitSubtotals = Array.from(subtotalMap.values()).sort((a, b) =>
+    a.codigo.localeCompare(b.codigo, 'es-MX', { numeric: true }),
+  );
+
+  return {
+    startIso: range.startIso,
+    endIso: range.endIso,
+    rows,
+    unitSubtotals,
+    grandTotalCargas: rows.length,
+    grandTotalLitros: Number(grandTotalLitros.toFixed(2)),
+    grandTotalImporte: Number(grandTotalImporte.toFixed(2)),
+    grandTotalRecorrido,
+  };
+}
+
+export function calcExpensesSummaryReport(
+  unidades: readonly Unidad[],
+  gastos: readonly RegistroGasto[],
+  startIso: string,
+  endIso: string,
+): ExpensesSummaryReportResult {
+  const range = buildCustomDateRange(startIso, endIso);
+  const unitById = new Map(unidades.map((u) => [u.ID_Unidad, u]));
+
+  const unitStats = new Map<string, { registros: number; importe: number }>();
+  const tipoStats = new Map<string, { registros: number; importe: number }>();
+
+  let totalRegistros = 0;
+  let totalImporte = 0;
+
+  for (const gasto of gastos) {
+    if (!unitById.has(gasto.ID_Unidad) || !isDateInCustomRange(gasto.Fecha, range)) {
+      continue;
+    }
+    const importe = Number.isFinite(gasto.Importe) ? gasto.Importe : 0;
+    totalRegistros += 1;
+    totalImporte += importe;
+
+    const uPrev = unitStats.get(gasto.ID_Unidad) ?? { registros: 0, importe: 0 };
+    uPrev.registros += 1;
+    uPrev.importe += importe;
+    unitStats.set(gasto.ID_Unidad, uPrev);
+
+    const tKey = gasto.Tipo || 'Otros';
+    const tPrev = tipoStats.get(tKey) ?? { registros: 0, importe: 0 };
+    tPrev.registros += 1;
+    tPrev.importe += importe;
+    tipoStats.set(tKey, tPrev);
+  }
+
+  const safeTotal = Number(totalImporte.toFixed(2));
+
+  const byUnit: ExpenseSummaryUnitRow[] = Array.from(unitStats.entries())
+    .map(([unitId, stats]) => {
+      const unidad = unitById.get(unitId)!;
+      const importe = Number(stats.importe.toFixed(2));
+      return {
+        unidad,
+        registros: stats.registros,
+        importe,
+        participacionPct:
+          safeTotal > 0 ? Number(((importe / safeTotal) * 100).toFixed(1)) : 0,
+      };
+    })
+    .sort((a, b) => {
+      if (b.importe !== a.importe) {
+        return b.importe - a.importe;
+      }
+      return a.unidad.Codigo.localeCompare(b.unidad.Codigo, 'es-MX');
+    });
+
+  const byTipo: ExpenseSummaryTipoRow[] = Array.from(tipoStats.entries())
+    .map(([tipo, stats]) => {
+      const importe = Number(stats.importe.toFixed(2));
+      return {
+        tipo,
+        registros: stats.registros,
+        importe,
+        participacionPct:
+          safeTotal > 0 ? Number(((importe / safeTotal) * 100).toFixed(1)) : 0,
+      };
+    })
+    .sort((a, b) => {
+      if (b.importe !== a.importe) {
+        return b.importe - a.importe;
+      }
+      return a.tipo.localeCompare(b.tipo, 'es-MX');
+    });
+
+  return {
+    startIso: range.startIso,
+    endIso: range.endIso,
+    byUnit,
+    byTipo,
+    totalRegistros,
+    totalImporte: safeTotal,
+  };
+}
+
+export function calcExpensesDetailedReport(
+  unidades: readonly Unidad[],
+  gastos: readonly RegistroGasto[],
+  startIso: string,
+  endIso: string,
+): ExpensesDetailedReportResult {
+  const range = buildCustomDateRange(startIso, endIso);
+  const unitById = new Map(unidades.map((u) => [u.ID_Unidad, u]));
+
+  const filtered = gastos
+    .filter((g) => unitById.has(g.ID_Unidad) && isDateInCustomRange(g.Fecha, range))
+    .slice()
+    .sort((a, b) => {
+      const dateA = parseIsoDate(a.Fecha)?.getTime() ?? 0;
+      const dateB = parseIsoDate(b.Fecha)?.getTime() ?? 0;
+      if (dateA !== dateB) {
+        return dateA - dateB;
+      }
+      return a.Folio_Documento.localeCompare(b.Folio_Documento, 'es-MX', {
+        numeric: true,
+      });
+    });
+
+  const subtotalMap = new Map<string, ExpenseDetailedUnitSubtotal>();
+  let grandTotalImporte = 0;
+
+  const rows: ExpenseDetailedReportRow[] = filtered.map((gasto) => {
+    const unidad = unitById.get(gasto.ID_Unidad) ?? null;
+    const importe = Number.isFinite(gasto.Importe) ? Number(gasto.Importe.toFixed(2)) : 0;
+    grandTotalImporte += importe;
+
+    const existing = subtotalMap.get(gasto.ID_Unidad) ?? {
+      unidadId: gasto.ID_Unidad,
+      codigo: unidad?.Codigo ?? gasto.ID_Unidad,
+      modelo: unidad?.Modelo ?? 'Unidad',
+      registros: 0,
+      importe: 0,
+    };
+    existing.registros += 1;
+    existing.importe = Number((existing.importe + importe).toFixed(2));
+    subtotalMap.set(gasto.ID_Unidad, existing);
+
+    return {
+      gasto,
+      unidad,
+      importe,
+    };
+  });
+
+  const unitSubtotals = Array.from(subtotalMap.values()).sort((a, b) =>
+    a.codigo.localeCompare(b.codigo, 'es-MX', { numeric: true }),
+  );
+
+  return {
+    startIso: range.startIso,
+    endIso: range.endIso,
+    rows,
+    unitSubtotals,
+    grandTotalRegistros: rows.length,
+    grandTotalImporte: Number(grandTotalImporte.toFixed(2)),
+  };
+}
+
+export function calcComparativePivotReport(
+  unidades: readonly Unidad[],
+  combustible: readonly RegistroCombustible[],
+  gastos: readonly RegistroGasto[],
+  category: ReportCategory,
+  closingMonthKey: string,
+  periodMonths: 3 | 6,
+  groupBy: ComparativeGroupBy = 'unidad',
+): ComparativePivotReportResult {
+  const effectiveGroupBy: ComparativeGroupBy =
+    category === 'combustible' ? 'unidad' : groupBy;
+  const range = buildMonthsEndingAt(closingMonthKey, periodMonths);
+  const monthSet = new Set(range.months);
+  const unitById = new Map(unidades.map((u) => [u.ID_Unidad, u]));
+
+  const bucketMap = new Map<
+    string,
+    { label: string; secondaryLabel: string; months: Map<string, number> }
+  >();
+
+  if (effectiveGroupBy === 'unidad') {
+    for (const u of unidades) {
+      bucketMap.set(u.ID_Unidad, {
+        label: u.Codigo,
+        secondaryLabel: `${u.Modelo} · ${u.Tipo_Unidad}`,
+        months: new Map<string, number>(),
+      });
+    }
+  }
+
+  const addValue = (
+    key: string,
+    label: string,
+    secondaryLabel: string,
+    isoDate: string,
+    amount: number,
+  ): void => {
+    if (!isDateInCustomRange(isoDate, range)) {
+      return;
+    }
+    const parsed = parseIsoDate(isoDate);
+    if (!parsed) {
+      return;
+    }
+    const monthKey = toMonthKey(parsed);
+    if (!monthSet.has(monthKey)) {
+      return;
+    }
+    let entry = bucketMap.get(key);
+    if (!entry) {
+      entry = { label, secondaryLabel, months: new Map<string, number>() };
+      bucketMap.set(key, entry);
+    }
+    entry.months.set(monthKey, (entry.months.get(monthKey) ?? 0) + amount);
+  };
+
+  if (category === 'combustible') {
+    for (const reg of combustible) {
+      const unidad = unitById.get(reg.ID_Unidad);
+      if (!unidad) {
+        continue;
+      }
+      const { importe } = calcFuelMetrics(reg);
+      addValue(
+        unidad.ID_Unidad,
+        unidad.Codigo,
+        `${unidad.Modelo} · ${unidad.Tipo_Unidad}`,
+        reg.Fecha,
+        importe,
+      );
+    }
+  } else {
+    for (const gasto of gastos) {
+      const unidad = unitById.get(gasto.ID_Unidad);
+      if (!unidad) {
+        continue;
+      }
+      const importe = Number.isFinite(gasto.Importe) ? gasto.Importe : 0;
+      if (effectiveGroupBy === 'tipo') {
+        const tipoKey = gasto.Tipo || 'Otros';
+        addValue(tipoKey, tipoKey, 'Categoría de gasto', gasto.Fecha, importe);
+      } else {
+        addValue(
+          unidad.ID_Unidad,
+          unidad.Codigo,
+          `${unidad.Modelo} · ${unidad.Tipo_Unidad}`,
+          gasto.Fecha,
+          importe,
+        );
+      }
+    }
+  }
+
+  const totalsByMonth: Record<string, number> = {};
+  for (const m of range.months) {
+    totalsByMonth[m] = 0;
+  }
+
+  const prelimRows = Array.from(bucketMap.entries())
+    .map(([key, bucket]) => {
+      const monthlyTotals: Record<string, number> = {};
+      let total = 0;
+      for (const m of range.months) {
+        const val = Number((bucket.months.get(m) ?? 0).toFixed(2));
+        monthlyTotals[m] = val;
+        total += val;
+      }
+      const roundedTotal = Number(total.toFixed(2));
+      return {
+        key,
+        label: bucket.label,
+        secondaryLabel: bucket.secondaryLabel,
+        monthlyTotals,
+        total: roundedTotal,
+        promedioMensual: Number((roundedTotal / periodMonths).toFixed(2)),
+      };
+    })
+    .filter((row) => row.total > 0 || (effectiveGroupBy === 'unidad' && unidades.length === 1));
+
+  const grandTotal = Number(
+    prelimRows.reduce((acc, r) => acc + r.total, 0).toFixed(2),
+  );
+
+  for (const row of prelimRows) {
+    for (const m of range.months) {
+      totalsByMonth[m] = Number((totalsByMonth[m] + (row.monthlyTotals[m] ?? 0)).toFixed(2));
+    }
+  }
+
+  const rows: ComparativePivotReportRow[] = prelimRows
+    .map((row) => ({
+      ...row,
+      participacionPct:
+        grandTotal > 0 ? Number(((row.total / grandTotal) * 100).toFixed(1)) : 0,
+    }))
+    .sort((a, b) => {
+      if (b.total !== a.total) {
+        return b.total - a.total;
+      }
+      return a.label.localeCompare(b.label, 'es-MX', { numeric: true });
+    });
+
+  return {
+    category,
+    periodMonths,
+    groupBy: effectiveGroupBy,
+    months: range.months,
+    startIso: range.startIso,
+    endIso: range.endIso,
+    rows,
+    totalsByMonth,
+    grandTotal,
+    grandPromedioMensual: Number((grandTotal / periodMonths).toFixed(2)),
+  };
+}

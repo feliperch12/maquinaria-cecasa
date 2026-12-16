@@ -1,5 +1,7 @@
+import { normalizeRolSistema } from '../constants/catalogs';
 import type {
   AreaCatalogo,
+  AttachmentCategory,
   Bidon,
   Chofer,
   MaquinariaDataset,
@@ -8,7 +10,6 @@ import type {
   RegistroCombustible,
   RegistroGasto,
   RegistroMantenimiento,
-  RolSistema,
   Seguro,
   TipoBidon,
   TipoCombustible,
@@ -20,12 +21,25 @@ import type {
   TipoUnidad,
   TipoVigencia,
   Unidad,
+  UploadAttachmentResult,
   UsuarioSistema,
 } from '../types';
-import type { DataRepository } from './DataRepository';
+import {
+  ALLOWED_ATTACHMENT_MIME_TYPES,
+  encodeFileToBase64,
+  MAX_ATTACHMENT_BYTES,
+  validateAttachmentFile,
+  type DataRepository,
+} from './DataRepository';
 import { LocalStorageRepository } from './LocalStorageRepository';
 
 export const SHEETS_CACHE_KEY = 'maquinaria_cecasa_sheets_cache_v1';
+export {
+  ALLOWED_ATTACHMENT_MIME_TYPES,
+  encodeFileToBase64,
+  MAX_ATTACHMENT_BYTES,
+  validateAttachmentFile,
+};
 
 export type ProductiveSheetName =
   | 'Unidades'
@@ -81,6 +95,14 @@ interface AppsScriptMutationResponse {
   record?: unknown;
   found?: boolean;
   deletedCount?: number;
+}
+
+interface AppsScriptUploadResponse {
+  ok?: boolean;
+  error?: string;
+  fileUrl?: string;
+  fileId?: string;
+  fileName?: string;
 }
 
 function getBrowserStorage(): StorageAdapter | null {
@@ -285,7 +307,7 @@ function normalizeUsuario(raw: Record<string, unknown>): UsuarioSistema {
     ID_USUARIO: strVal(raw.ID_USUARIO),
     NOMBRE_COMPLETO: strVal(raw.NOMBRE_COMPLETO),
     EMAIL: strVal(raw.EMAIL),
-    ROL: (strVal(raw.ROL, 'Consulta') as RolSistema),
+    ROL: normalizeRolSistema(strVal(raw.ROL, 'Jefe Administrativo')),
     ACTIVO: boolVal(raw.ACTIVO, true),
     PIN_ACCESO: strVal(raw.PIN_ACCESO, '1234'),
     AREA: strVal(raw.AREA, 'Proyectos'),
@@ -718,6 +740,45 @@ export class SheetsRepository implements DataRepository {
       sheet: 'CAT_USUARIOS',
       id: userId,
     });
+  }
+
+  async uploadAttachment(
+    file: File,
+    category: AttachmentCategory,
+  ): Promise<UploadAttachmentResult> {
+    this.assertWritable();
+    validateAttachmentFile(file);
+
+    const base64Data = await encodeFileToBase64(file);
+    const response = await this.fetchImpl(this.baseUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8',
+      },
+      body: JSON.stringify({
+        token: this.apiToken,
+        action: 'uploadFile',
+        fileName: file.name,
+        mimeType: file.type,
+        base64Data,
+        category,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Error HTTP ${response.status} al subir archivo a Google Drive.`);
+    }
+
+    const parsed = (await response.json()) as AppsScriptUploadResponse;
+    if (!parsed || parsed.ok !== true || !parsed.fileUrl) {
+      throw new Error(parsed?.error || 'Google Apps Script no devolvió una URL de archivo.');
+    }
+
+    return {
+      fileUrl: strVal(parsed.fileUrl),
+      fileId: strVal(parsed.fileId),
+      fileName: strVal(parsed.fileName, file.name),
+    };
   }
 }
 

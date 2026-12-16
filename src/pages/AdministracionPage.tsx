@@ -201,8 +201,8 @@ export function AdministracionPage(): React.JSX.Element {
   const {
     data,
     globalSearch,
-    effectiveUser,
     authenticatedUser,
+    canManageUsers,
     readOnly,
     deleteChofer,
     deleteBidon,
@@ -212,9 +212,7 @@ export function AdministracionPage(): React.JSX.Element {
 
   const location = useLocation();
 
-  const canViewUsuariosTab =
-    effectiveUser?.ROL === 'Dirección General' ||
-    effectiveUser?.ROL === 'Dirección de Proyectos';
+  const canViewUsuariosTab = canManageUsers;
 
   const [activeTab, setActiveTab] = useState<AdminTab>('choferes');
 

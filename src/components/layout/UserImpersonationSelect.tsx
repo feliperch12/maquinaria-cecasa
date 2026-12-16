@@ -1,4 +1,5 @@
 import { useId, useMemo } from 'react';
+import { normalizeRolSistema } from '../../constants/catalogs';
 
 export interface ImpersonatableUser {
   ID_USUARIO: string;
@@ -7,36 +8,17 @@ export interface ImpersonatableUser {
   ACTIVO: boolean;
 }
 
-const ROLE_LABELS: Record<string, string> = {
-  ADMIN: 'Administrador',
-  Administrador: 'Administrador',
-  DIRECTOR: 'Dirección General',
-  'Dirección General': 'Dirección General',
-  'Dirección de Proyectos': 'Dirección de Proyectos',
-  'Control de Flotilla': 'Control de Flotilla',
-  Consulta: 'Consulta',
-  GERENTE: 'Gerente',
-  JEFE_AREA: 'Jefe de Área',
-  OPERATIVO: 'Operativo',
-  LECTURA: 'Solo Lectura',
-};
-
 export function formatRoleLabel(rol: string): string {
   const trimmed = rol.trim();
   if (!trimmed) {
     return 'Usuario';
   }
-
-  const mapped = ROLE_LABELS[trimmed];
-  if (mapped) {
-    return mapped;
-  }
-
-  return trimmed.replace(/_/g, ' ');
+  return normalizeRolSistema(trimmed);
 }
 
 /**
  * Evalúa exclusivamente el rol del usuario autenticado real (nunca el usuario suplantado).
+ * Solo Dirección de Proyectos (Ing. Felipe Rivera) tiene acceso al selector de Vista Previa por Rol.
  */
 export function isRealAdministrator(
   user: Pick<ImpersonatableUser, 'ROL'> | null | undefined,
@@ -45,12 +27,7 @@ export function isRealAdministrator(
     return false;
   }
 
-  return (
-    user.ROL === 'Dirección General' ||
-    user.ROL === 'Dirección de Proyectos' ||
-    user.ROL === 'Administrador' ||
-    user.ROL === 'ADMIN'
-  );
+  return normalizeRolSistema(user.ROL) === 'Dirección de Proyectos';
 }
 
 export function getImpersonationCandidates<T extends ImpersonatableUser>(
