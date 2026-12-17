@@ -347,7 +347,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
             <SearchInput
               value={globalSearch}
               onChange={setGlobalSearch}
-              placeholder="Buscar unidad, folio o chofer..."
+              placeholder="Buscar unidad o folio..."
               ariaLabel="Buscador global"
               enableShortcut
               className="w-[180px] xl:w-[220px] min-w-0 md:!min-w-0 shrink"
@@ -452,10 +452,11 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
 
         <RolePreviewBanner
           impersonatedUser={impersonatedUser}
+          privacyNotice={!permissions.canWrite ? 'Solo consulta' : undefined}
           onExitPreview={() => setImpersonatedUserId(null)}
         />
         <ReadOnlyBanner
-          visible={readOnly}
+          visible={readOnly && !impersonatedUser}
           message={
             sheetsReadOnly
               ? 'Modo consulta activo: los cambios están temporalmente deshabilitados.'

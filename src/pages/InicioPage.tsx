@@ -652,19 +652,19 @@ export function InicioPage(): React.JSX.Element {
                 <table className="w-full table-fixed border-collapse text-left text-xs">
                   <thead className="bg-[#003557] text-white dark:bg-[#0F273B]">
                     <tr>
-                      <th className="w-[25%] bg-[#003557] px-2.5 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">
+                      <th className="w-[24%] bg-[#003557] px-2 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">
                         Unidad
                       </th>
-                      <th className="w-[17%] bg-[#003557] px-2.5 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">
+                      <th className="w-[15%] bg-[#003557] px-2 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">
                         Avance
                       </th>
-                      <th className="w-[21%] bg-[#003557] px-2.5 py-2.5 text-right text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">
-                        Ejercido / Pres.
+                      <th className="w-[22%] bg-[#003557] px-2 py-2.5 text-right text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">
+                        Ejercido
                       </th>
-                      <th className="w-[19%] bg-[#003557] px-2.5 py-2.5 text-right text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">
+                      <th className="w-[17%] bg-[#003557] px-2 py-2.5 text-right text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">
                         Desviación
                       </th>
-                      <th className="w-[18%] bg-[#003557] px-2.5 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">
+                      <th className="w-[22%] bg-[#003557] px-2 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">
                         Estado
                       </th>
                     </tr>
@@ -677,7 +677,7 @@ export function InicioPage(): React.JSX.Element {
                           key={row.unidad.ID_Unidad}
                           className="hover:bg-[#EDF4F8]/50 dark:hover:bg-[#192234]/50"
                         >
-                          <td className="px-2.5 py-2">
+                          <td className="px-2 py-2">
                             <div className="truncate font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD]">
                               {row.unidad.Codigo}
                             </div>
@@ -685,7 +685,7 @@ export function InicioPage(): React.JSX.Element {
                               {row.unidad.Modelo}
                             </div>
                           </td>
-                          <td className="px-2.5 py-2">
+                          <td className="px-2 py-2">
                             <div className="flex w-full flex-col gap-1">
                               <div className="h-2 w-full overflow-hidden rounded-full bg-[#EDF4F8] dark:bg-[#192234]">
                                 <div
@@ -700,7 +700,7 @@ export function InicioPage(): React.JSX.Element {
                               </span>
                             </div>
                           </td>
-                          <td className="px-2.5 py-2 text-right whitespace-nowrap tabular-nums">
+                          <td className="px-2 py-2 text-right whitespace-nowrap tabular-nums">
                             <div className="font-semibold text-[#26292B] dark:text-[#F1F5F9]">
                               {formatCurrencyMXN(row.importePeriodo, false)}
                             </div>
@@ -709,7 +709,7 @@ export function InicioPage(): React.JSX.Element {
                             </div>
                           </td>
                           <td
-                            className={`px-2.5 py-2 text-right font-semibold whitespace-nowrap tabular-nums ${
+                            className={`px-2 py-2 text-right font-semibold whitespace-nowrap tabular-nums ${
                               row.desviacionMXN > 0
                                 ? 'text-[#C62828] dark:text-[#FCA5A5]'
                                 : 'text-[#499443] dark:text-[#86EFAC]'
@@ -718,7 +718,7 @@ export function InicioPage(): React.JSX.Element {
                             {row.desviacionMXN > 0 ? '+' : ''}
                             {formatCurrencyMXN(row.desviacionMXN, false)}
                           </td>
-                          <td className="px-2.5 py-2 whitespace-nowrap">
+                          <td className="px-2 py-2 whitespace-nowrap">
                             <span
                               className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums ${BUDGET_SEMAFORO_CLASSES[row.semaforo]}`}
                             >

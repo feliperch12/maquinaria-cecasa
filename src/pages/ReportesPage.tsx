@@ -568,7 +568,7 @@ export function ReportesPage(): React.JSX.Element {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setModality(item.id)}
-                    className={`h-8 rounded-[4px] px-2 text-xs font-semibold transition-colors ${
+                    className={`h-8 whitespace-nowrap rounded-[4px] px-2 text-xs font-semibold transition-colors ${
                       active
                         ? 'bg-[#003557] text-white dark:bg-[#1E7A9E]'
                         : 'text-[#58595B] hover:text-[#26292B] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
@@ -837,7 +837,7 @@ export function ReportesPage(): React.JSX.Element {
                         <span className="text-[#58595B]">— {row.unidad.Modelo}</span>
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums">{row.cargas}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">
+                      <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
                         {formatLiters(row.litros)}
                       </td>
                       <td className="px-3 py-2 text-right font-semibold tabular-nums">
@@ -874,7 +874,7 @@ export function ReportesPage(): React.JSX.Element {
                     <td className="px-3 py-2.5 text-right tabular-nums">
                       {fuelSummary.totalCargas}
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">
+                    <td className="px-3 py-2.5 text-right whitespace-nowrap tabular-nums">
                       {formatLiters(fuelSummary.totalLitros)}
                     </td>
                     <td className="px-3 py-2.5 text-right tabular-nums">
@@ -933,7 +933,7 @@ export function ReportesPage(): React.JSX.Element {
                         </span>
                       </td>
                       <td className="px-3 py-2 text-[#58595B]">{row.choferNombre}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">
+                      <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
                         {formatLiters(row.registro.Litros)}
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums">
@@ -961,7 +961,7 @@ export function ReportesPage(): React.JSX.Element {
                     <td colSpan={4} className="px-3 py-2.5">
                       Gran Total ({fuelDetailed.grandTotalCargas} cargas)
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">
+                    <td className="px-3 py-2.5 text-right whitespace-nowrap tabular-nums">
                       {formatLiters(fuelDetailed.grandTotalLitros)}
                     </td>
                     <td className="px-3 py-2.5 text-right">—</td>
@@ -1000,7 +1000,7 @@ export function ReportesPage(): React.JSX.Element {
                             {sub.codigo} — {sub.modelo}
                           </td>
                           <td className="px-3 py-1.5 text-right tabular-nums">{sub.cargas}</td>
-                          <td className="px-3 py-1.5 text-right tabular-nums">
+                          <td className="px-3 py-1.5 text-right whitespace-nowrap tabular-nums">
                             {formatLiters(sub.litros)}
                           </td>
                           <td className="px-3 py-1.5 text-right tabular-nums">

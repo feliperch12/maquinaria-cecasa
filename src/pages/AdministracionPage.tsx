@@ -1231,15 +1231,15 @@ export function AdministracionPage(): React.JSX.Element {
                 <table className="w-full border-collapse text-left text-xs">
                   <thead className="bg-[#003557] text-white dark:bg-[#0F273B]">
                     <tr>
-                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Nombre completo</th>
-                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Correo electrónico</th>
-                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Rol</th>
-                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Área</th>
-                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Jefe de Área</th>
-                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Estatus</th>
-                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">PIN</th>
+                      <th className="bg-[#003557] px-2.5 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">Nombre completo</th>
+                      <th className="bg-[#003557] px-2.5 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">Correo electrónico</th>
+                      <th className="bg-[#003557] px-2.5 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">Rol</th>
+                      <th className="bg-[#003557] px-2.5 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">Área</th>
+                      <th className="bg-[#003557] px-2.5 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">Jefe de Área</th>
+                      <th className="bg-[#003557] px-2.5 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">Estatus</th>
+                      <th className="bg-[#003557] px-2.5 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">PIN</th>
                       {!readOnly ? (
-                        <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Acciones</th>
+                        <th className="bg-[#003557] px-2.5 py-2.5 text-right text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">Acciones</th>
                       ) : null}
                     </tr>
                   </thead>
@@ -1251,11 +1251,11 @@ export function AdministracionPage(): React.JSX.Element {
                           key={usr.ID_USUARIO}
                           className="transition-colors hover:bg-[#EDF4F8]/60 dark:hover:bg-[#192234]/70"
                         >
-                          <td className="px-4 py-3">
-                            <div className="flex items-center gap-2 font-semibold text-[#26292B] dark:text-[#F1F5F9]">
-                              <span>{usr.NOMBRE_COMPLETO}</span>
+                          <td className="px-2.5 py-2.5">
+                            <div className="flex items-center gap-1.5 font-semibold text-[#26292B] dark:text-[#F1F5F9]">
+                              <span className="truncate max-w-[140px]">{usr.NOMBRE_COMPLETO}</span>
                               {isCurrentAuthUser ? (
-                                <span className="rounded-full bg-[#EDF4F8] px-2 py-0.5 text-[10px] font-semibold text-[#003557] dark:bg-[#192234] dark:text-[#BAE6FD]">
+                                <span className="shrink-0 whitespace-nowrap rounded-full bg-[#EDF4F8] px-2 py-0.5 text-[10px] font-semibold text-[#003557] dark:bg-[#192234] dark:text-[#BAE6FD]">
                                   Sesión actual
                                 </span>
                               ) : null}
@@ -1264,20 +1264,20 @@ export function AdministracionPage(): React.JSX.Element {
                               {usr.ID_USUARIO}
                             </div>
                           </td>
-                          <td className="px-4 py-3 text-[#58595B] dark:text-[#94A3B8]">
+                          <td className="max-w-[180px] truncate px-2.5 py-2.5 text-[#58595B] dark:text-[#94A3B8]">
                             {usr.EMAIL}
                           </td>
-                          <td className="px-4 py-3">
-                            <span className="inline-flex items-center rounded-full bg-[#003557]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#003557] dark:bg-[#0F273B] dark:text-[#BAE6FD]">
+                          <td className="px-2.5 py-2.5 whitespace-nowrap">
+                            <span className="inline-flex items-center whitespace-nowrap rounded-full bg-[#003557]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#003557] dark:bg-[#0F273B] dark:text-[#BAE6FD]">
                               {formatRoleLabel(usr.ROL)}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-[#26292B] dark:text-[#F1F5F9]">
+                          <td className="px-2.5 py-2.5 whitespace-nowrap text-[#26292B] dark:text-[#F1F5F9]">
                             {usr.AREA}
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="px-2.5 py-2.5 whitespace-nowrap">
                             <span
-                              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                              className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                                 usr.ES_JEFE_AREA
                                   ? 'bg-[#176180]/15 text-[#176180] dark:bg-[#0F273B] dark:text-[#7DD3FC]'
                                   : 'bg-[#58595B]/12 text-[#58595B] dark:bg-[#192234] dark:text-[#94A3B8]'
@@ -1286,9 +1286,9 @@ export function AdministracionPage(): React.JSX.Element {
                               {usr.ES_JEFE_AREA ? 'Sí' : 'No'}
                             </span>
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="px-2.5 py-2.5 whitespace-nowrap">
                             <span
-                              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                              className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                                 usr.ACTIVO
                                   ? 'bg-[#499443]/15 text-[#499443] dark:bg-[#132A17] dark:text-[#86EFAC]'
                                   : 'bg-[#C62828]/15 text-[#C62828] dark:bg-[#2D1216] dark:text-[#FCA5A5]'
@@ -1298,13 +1298,13 @@ export function AdministracionPage(): React.JSX.Element {
                             </span>
                           </td>
                           <td
-                            className="px-4 py-3 font-semibold tracking-widest text-[#58595B] dark:text-[#94A3B8]"
+                            className="px-2.5 py-2.5 whitespace-nowrap font-semibold tracking-widest text-[#58595B] dark:text-[#94A3B8]"
                             aria-label="PIN oculto"
                           >
                             ••••
                           </td>
                           {!readOnly ? (
-                            <td className="px-4 py-3 text-right">
+                            <td className="px-2.5 py-2.5 text-right whitespace-nowrap">
                               <div className="inline-flex items-center justify-end gap-1.5">
                                 <button
                                   type="button"
@@ -1313,7 +1313,7 @@ export function AdministracionPage(): React.JSX.Element {
                                     setUsuarioModalOpen(true);
                                   }}
                                   aria-label={`Editar usuario ${usr.NOMBRE_COMPLETO}`}
-                                  className="inline-flex h-8 items-center gap-1 rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-2.5 text-[11px] font-semibold text-[#26292B] transition-colors hover:bg-[#EDF4F8] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826]"
+                                  className="inline-flex h-8 items-center gap-1 rounded-[4px] border border-[#D8E1E8] bg-[#FFFFFF] px-2 text-[11px] font-semibold text-[#26292B] transition-colors hover:bg-[#EDF4F8] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826]"
                                 >
                                   <Edit3 className="h-3 w-3" aria-hidden="true" />
                                   <span>Editar</span>
@@ -1328,7 +1328,7 @@ export function AdministracionPage(): React.JSX.Element {
                                   }
                                   onClick={() => setDeleteTarget({ kind: 'usuario', item: usr })}
                                   aria-label={`Eliminar usuario ${usr.NOMBRE_COMPLETO}`}
-                                  className="inline-flex h-8 items-center gap-1 rounded-[4px] border border-[#C62828]/30 bg-[#C62828]/10 px-2.5 text-[11px] font-semibold text-[#C62828] transition-colors hover:bg-[#C62828]/20 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#2D1216] dark:text-[#FCA5A5] dark:hover:bg-[#3B171D]"
+                                  className="inline-flex h-8 items-center gap-1 rounded-[4px] border border-[#D8E1E8] bg-[#FFFFFF] px-2 text-[11px] font-semibold text-[#C62828] transition-colors hover:border-[#C62828] hover:bg-[#C62828]/10 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#2D1216] dark:text-[#FCA5A5] dark:hover:border-[#C62828] dark:hover:bg-[#3B171D]"
                                 >
                                   <Trash2 className="h-3 w-3" aria-hidden="true" />
                                   <span>Eliminar</span>
