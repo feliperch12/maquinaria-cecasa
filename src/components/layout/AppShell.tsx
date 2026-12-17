@@ -169,7 +169,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
   );
 
   return (
-    <div className="flex min-h-screen overflow-x-hidden bg-[#F6F9FB] text-[#26292B] dark:bg-[#0B0F19] dark:text-[#F1F5F9]">
+    <div className="flex h-screen overflow-hidden bg-[#F6F9FB] text-[#26292B] dark:bg-[#0B0F19] dark:text-[#F1F5F9]">
       {/* SIDEBAR FIJA (240px / 72px) */}
       <aside
         aria-label="Barra lateral de navegación"
@@ -340,7 +340,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
       </aside>
 
       {/* CONTENEDOR PRINCIPAL */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
         {/* TOPBAR FIJA (h-[68px]) */}
         <header className="sticky top-0 z-30 flex h-[68px] shrink-0 items-center justify-between gap-2 border-b border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-4 lg:px-6 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]">
           <div className="flex min-w-0 flex-1 items-center gap-2">
