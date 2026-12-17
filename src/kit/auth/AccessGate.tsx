@@ -174,7 +174,7 @@ export function AccessGate({
         className="fixed top-4 right-4 inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] text-[#003557] transition-colors hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826] dark:text-[#F1F5F9] dark:hover:bg-[#192234] dark:focus-visible:ring-[#1E7A9E]"
       >
         {isDark ? (
-          <Sun className="h-4 w-4" aria-hidden="true" />
+          <Sun className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
         ) : (
           <Moon className="h-4 w-4" aria-hidden="true" />
         )}

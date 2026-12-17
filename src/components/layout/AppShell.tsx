@@ -342,15 +342,15 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
       {/* CONTENEDOR PRINCIPAL */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* TOPBAR FIJA (h-[68px]) */}
-        <header className="sticky top-0 z-30 flex h-[68px] shrink-0 items-center justify-between gap-2.5 border-b border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-4 lg:px-6 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]">
-          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+        <header className="sticky top-0 z-30 flex h-[68px] shrink-0 items-center justify-between gap-2 border-b border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-4 lg:px-6 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
             <SearchInput
               value={globalSearch}
               onChange={setGlobalSearch}
               placeholder="Buscar unidad, folio o chofer..."
               ariaLabel="Buscador global"
               enableShortcut
-              className="max-w-[230px] flex-1 md:min-w-[180px]"
+              className="w-[180px] xl:w-[220px] min-w-0 md:!min-w-0 shrink"
             />
 
             {showGlobalFilters ? (
@@ -369,7 +369,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
                         type="button"
                         aria-pressed={active}
                         onClick={() => setHorizon(h)}
-                        className={`rounded-[4px] px-2 py-1 text-xs font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:focus-visible:ring-[#1E7A9E] ${
+                        className={`rounded-[4px] px-2 py-1 text-[11px] font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:focus-visible:ring-[#1E7A9E] ${
                           active
                             ? 'bg-[#003557] text-white dark:bg-[#1E7A9E] dark:text-white'
                             : 'text-[#58595B] hover:text-[#26292B] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
@@ -383,7 +383,8 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
 
                 {/* Filtro Tipo de Unidad */}
                 <MultiSelectFilter
-                  label="Tipo de Unidad"
+                  label="Tipo"
+                  ariaLabel="Filtrar por tipo de unidad"
                   options={TIPO_UNIDAD_OPTIONS}
                   selected={selectedTiposUnidad}
                   onChange={setSelectedTiposUnidad}
