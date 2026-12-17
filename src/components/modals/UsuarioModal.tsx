@@ -1,5 +1,6 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
+import { PIN_REGEX } from '../../kit';
 import { AREAS_CATALOGO, ROLES_SISTEMA } from '../../constants/catalogs';
 import { useAppContext } from '../../context/AppContext';
 import type { AreaCatalogo, RolSistema, UsuarioSistema } from '../../types';
@@ -90,8 +91,8 @@ export function UsuarioModal({
       setError('Ingresa un correo electrónico válido.');
       return;
     }
-    if (pin.length < 4) {
-      setError('El PIN de acceso debe tener al menos 4 caracteres.');
+    if (!PIN_REGEX.test(pin)) {
+      setError('El PIN de acceso debe tener de 4 a 6 dígitos numéricos.');
       return;
     }
 
@@ -132,7 +133,7 @@ export function UsuarioModal({
           ? `Editar usuario ${initialData?.NOMBRE_COMPLETO ?? ''}`
           : 'Nuevo usuario del sistema'
       }
-      subtitle="Control de acceso, rol operativo y PIN homologado Ecosistema v1.3.0."
+      subtitle="Control de acceso, rol operativo y PIN de usuario."
       size="lg"
       disableBackdropClose={submitting}
       footer={
@@ -188,12 +189,17 @@ export function UsuarioModal({
               <input
                 id={`${formId}-pin`}
                 type={showPin ? 'text' : 'password'}
+                inputMode="numeric"
+                maxLength={6}
                 required
                 value={form.PIN_ACCESO}
                 onChange={(e) =>
-                  setForm((prev) => ({ ...prev, PIN_ACCESO: e.target.value }))
+                  setForm((prev) => ({
+                    ...prev,
+                    PIN_ACCESO: e.target.value.replace(/\D/g, '').slice(0, 6),
+                  }))
                 }
-                placeholder="Mínimo 4 dígitos"
+                placeholder="4 a 6 dígitos"
                 className={`${MODAL_INPUT_CLASS} pr-10 tabular-nums`}
               />
               <button

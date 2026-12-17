@@ -9,9 +9,14 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  clearAuthSession,
+  createAuthSession,
+  readAuthSession,
+  saveAuthSession,
   useCecasaTheme,
+  validateAuthSession,
   type ThemeMode,
-} from '../hooks/useCecasaTheme';
+} from '../kit';
 import type { DataRepository } from '../repositories/DataRepository';
 import {
   createDataRepository,
@@ -40,13 +45,6 @@ import type {
   UsuarioSistema,
 } from '../types';
 import { getPeriodRange, type PeriodRange } from '../utils/calculations';
-import {
-  clearAuthSession,
-  createAuthSession,
-  readAuthSession,
-  saveAuthSession,
-  validateAuthSession,
-} from './authSession';
 
 export const REFERENCE_CUTOFF_DATE = new Date(2026, 11, 16); // 16 Dic 2026
 
@@ -251,7 +249,7 @@ export function AppProvider({
       syncSessionWithUsers(loaded.usuarios);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Error de sincronización.';
-      pushToast('error', 'No se pudo sincronizar con Google Sheets', message);
+      pushToast('error', 'No se pudo sincronizar la información', message);
     } finally {
       setIsSyncing(false);
     }
@@ -307,7 +305,7 @@ export function AppProvider({
             `No se pudo sincronizar en segundo plano: ${message}`,
           );
         } else {
-          pushToast('error', 'Error de conexión con Google Sheets', message);
+          pushToast('error', 'Error de conexión con el servidor', message);
         }
       } finally {
         if (active) {
@@ -444,7 +442,7 @@ export function AppProvider({
       if (sheetsReadOnly) {
         return {
           ok: false,
-          error: 'Google Sheets — Solo lectura: no es posible modificar el PIN en este modo.',
+          error: 'Modo consulta activo: no es posible modificar el PIN en este modo.',
         };
       }
       try {
@@ -480,7 +478,7 @@ export function AppProvider({
   const ensureWritable = useCallback((): void => {
     if (sheetsReadOnly) {
       throw new Error(
-        'Google Sheets — Solo lectura: las modificaciones están deshabilitadas por seguridad.',
+        'Modo consulta activo: las modificaciones están deshabilitadas temporalmente.',
       );
     }
     if (!permissions.canWrite) {

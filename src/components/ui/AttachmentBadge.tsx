@@ -63,7 +63,7 @@ export function AttachmentBadge({
           type="button"
           onClick={handleCopy}
           title={`Copiar ruta: ${parsed.raw}`}
-          aria-label="Copiar ruta de archivo en AppSheet"
+          aria-label="Copiar ruta de adjunto histórico"
           className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] text-[#58595B] transition-colors hover:bg-[#EDF4F8] hover:text-[#003557] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]"
         >
           {copied ? (

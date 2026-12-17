@@ -1,0 +1,49 @@
+/**
+ * Design System CECASA — Tokens oficiales Claro y Oscuro
+ * Fuente de verdad para homologación visual 1:1 en todas las aplicaciones del ecosistema.
+ */
+:root {
+  color-scheme: light;
+
+  /* Tipografía */
+  --cecasa-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Superficies y texto — Modo Claro */
+  --cecasa-canvas: #F6F9FB;
+  --cecasa-surface: #FFFFFF;
+  --cecasa-surface-secondary: #EDF4F8;
+  --cecasa-border: rgba(0, 53, 87, 0.12);
+  --cecasa-text: #26292B;
+  --cecasa-text-muted: #58595B;
+
+  /* Marca y semántica */
+  --cecasa-primary: #003557;
+  --cecasa-primary-active: #003557;
+  --cecasa-petrol: #176180;
+  --cecasa-green: #499443;
+  --cecasa-warning: #D97706;
+  --cecasa-error: #C62828;
+  --cecasa-table-header: #003557;
+
+  /* Radios estrictos */
+  --cecasa-radius-control: 4px;
+  --cecasa-radius-card: 0.5rem;
+  --cecasa-radius-container: 0.75rem;
+  --cecasa-radius-pill: 9999px;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Superficies y texto — Modo Oscuro */
+  --cecasa-canvas: #0B0F19;
+  --cecasa-surface: #121826;
+  --cecasa-surface-secondary: #192234;
+  --cecasa-border: rgba(255, 255, 255, 0.08);
+  --cecasa-text: #F1F5F9;
+  --cecasa-text-muted: #94A3B8;
+
+  /* Marca y semántica en Oscuro */
+  --cecasa-primary-active: #1E7A9E;
+  --cecasa-table-header: #0F273B;
+}

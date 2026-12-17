@@ -54,11 +54,14 @@ export function MultiSelectFilter<T extends string = string>({
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
-  const showSearch = options.length > 0;
+  const showSearch = options.length > 5;
   const selectedSet = useMemo(() => new Set<T>(selected), [selected]);
   const hasSelection = selected.length > 0;
 
   const filteredOptions = useMemo(() => {
+    if (!showSearch) {
+      return options;
+    }
     const normalizedQuery = normalizeText(query);
     if (!normalizedQuery) {
       return options;
@@ -68,7 +71,7 @@ export function MultiSelectFilter<T extends string = string>({
         normalizeText(opt.label).includes(normalizedQuery) ||
         (opt.sublabel ? normalizeText(opt.sublabel).includes(normalizedQuery) : false),
     );
-  }, [options, query]);
+  }, [options, query, showSearch]);
 
   useEffect(() => {
     if (!open) {
@@ -165,7 +168,7 @@ export function MultiSelectFilter<T extends string = string>({
 
   const counterText = hasSelection
     ? `${selected.length}/${options.length}`
-    : `Todas (${options.length})`;
+    : `Todos (${options.length})`;
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
@@ -181,7 +184,7 @@ export function MultiSelectFilter<T extends string = string>({
         className={`inline-flex h-10 w-full items-center justify-between gap-2 rounded-lg border px-3 text-left text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:ring-[#1E7A9E] ${
           hasSelection
             ? 'border-[#176180] bg-[#EDF4F8] text-[#003557] dark:border-[#1E7A9E] dark:bg-[#192234] dark:text-[#F1F5F9]'
-            : 'border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] text-[#26292B] hover:border-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:border-[#1E7A9E]'
+            : 'border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] text-[#26292B] hover:border-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826] dark:text-[#F1F5F9] dark:hover:border-[#1E7A9E]'
         } ${buttonClassName}`}
       >
         <span className="flex min-w-0 items-center gap-1.5">
@@ -200,7 +203,7 @@ export function MultiSelectFilter<T extends string = string>({
             className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums leading-none ${
               hasSelection
                 ? 'bg-[#003557] text-white dark:bg-[#1E7A9E]'
-                : 'bg-[#EDF4F8] text-[#58595B] dark:bg-[#121826] dark:text-[#94A3B8]'
+                : 'bg-[#EDF4F8] text-[#58595B] dark:bg-[#192234] dark:text-[#94A3B8]'
             }`}
           >
             {counterText}

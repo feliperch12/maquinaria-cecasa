@@ -15,7 +15,7 @@ import {
 import {
   validatePinChange,
   type AuthSessionUser,
-} from '../../context/authSession';
+} from './authSession';
 
 export interface ChangePinUser extends Pick<AuthSessionUser, 'ID_USUARIO' | 'PIN_ACCESO'> {
   NOMBRE_COMPLETO?: string;
@@ -44,6 +44,10 @@ export interface ChangePinModalProps {
   onSuccess?: (payload: { userId: string; newPin: string }) => void;
 }
 
+/**
+ * Modal homologado para cambio de PIN en el Ecosistema CECASA.
+ * Valida reglas de formato y no reutilización mediante `validatePinChange`.
+ */
 export function ChangePinModal({
   open,
   onClose,
@@ -140,7 +144,7 @@ export function ChangePinModal({
         newPin: validation.newPin,
       });
       onClose();
-    } catch (err: unknown) {
+    } catch (err) {
       const message =
         err instanceof Error && err.message.trim().length > 0
           ? err.message
@@ -153,7 +157,7 @@ export function ChangePinModal({
 
   const inputType = showDigits ? 'text' : 'password';
   const inputClassName =
-    'h-10 w-full rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-3 text-sm tabular-nums text-[#26292B] transition-colors placeholder:text-[#58595B]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] disabled:cursor-not-allowed disabled:opacity-60 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:placeholder:text-[#94A3B8]/60 dark:focus-visible:ring-[#1E7A9E]';
+    'h-10 w-full rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-white px-3 text-sm tabular-nums text-[#26292B] transition-colors placeholder:text-[#58595B]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] disabled:cursor-not-allowed disabled:opacity-60 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:placeholder:text-[#94A3B8]/60 dark:focus-visible:ring-[#1E7A9E]';
 
   return (
     <div
@@ -202,8 +206,8 @@ export function ChangePinModal({
           </button>
         </div>
 
-        <form onSubmit={(e) => { void handleSubmit(e); }} noValidate>
-          <div className="space-y-4 px-6 py-4">
+        <form onSubmit={handleSubmit} noValidate>
+          <div className="space-y-4 px-6 py-5">
             {isReadOnly ? (
               <div
                 role="status"
@@ -300,7 +304,7 @@ export function ChangePinModal({
                 type="button"
                 onClick={() => setShowDigits((prev) => !prev)}
                 disabled={submitting}
-                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#26292B] transition-colors hover:bg-[#EDF4F8] disabled:opacity-60 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826]"
+                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-white px-2.5 text-xs font-medium text-[#26292B] transition-colors hover:bg-[#EDF4F8] disabled:opacity-60 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826]"
               >
                 {showDigits ? (
                   <>
@@ -332,7 +336,7 @@ export function ChangePinModal({
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="h-9 rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-4 text-xs font-semibold text-[#26292B] transition-colors hover:bg-[#EDF4F8] disabled:opacity-60 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826]"
+              className="h-9 rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-white px-4 text-xs font-semibold text-[#26292B] transition-colors hover:bg-[#EDF4F8] disabled:opacity-60 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826]"
             >
               Cancelar
             </button>

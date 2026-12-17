@@ -4,7 +4,7 @@ import { EmptyState } from '../components/ui/EmptyState';
 import {
   MultiSelectFilter,
   type MultiSelectOption,
-} from '../components/ui/MultiSelectFilter';
+} from '../kit';
 import { RAZONES_SOCIALES, TIPOS_UNIDAD } from '../constants/catalogs';
 import { REFERENCE_CUTOFF_DATE, useAppContext } from '../context/AppContext';
 import type { RazonSocial, TipoUnidad } from '../types';
@@ -511,9 +511,9 @@ export function ReportesPage(): React.JSX.Element {
         aria-label="Configuración del reporte"
         className="no-print flex flex-col gap-3 rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] p-4 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]"
       >
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
           {/* 1. Categoría */}
-          <div>
+          <div className="lg:col-span-3">
             <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#58595B] dark:text-[#94A3B8]">
               1. Categoría
             </span>
@@ -544,7 +544,7 @@ export function ReportesPage(): React.JSX.Element {
           </div>
 
           {/* 2. Modalidad */}
-          <div className="xl:col-span-2">
+          <div className="lg:col-span-5">
             <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#58595B] dark:text-[#94A3B8]">
               2. Modalidad
             </span>
@@ -582,7 +582,7 @@ export function ReportesPage(): React.JSX.Element {
           </div>
 
           {/* 3. Rango / Mes de cierre */}
-          <div>
+          <div className="lg:col-span-4">
             <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#58595B] dark:text-[#94A3B8]">
               {isComparative ? '3. Mes de cierre' : '3. Rango de fechas'}
             </span>
@@ -595,20 +595,20 @@ export function ReportesPage(): React.JSX.Element {
                 className="h-10 w-full rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] px-3 text-xs font-medium tabular-nums text-[#26292B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9]"
               />
             ) : (
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <input
                   type="date"
                   aria-label="Fecha Inicio"
                   value={startIso}
                   onChange={(e) => setStartIso(e.target.value)}
-                  className="h-10 w-full rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] px-2 text-xs tabular-nums text-[#26292B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9]"
+                  className="h-10 w-full min-w-[140px] rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] px-2.5 text-xs tabular-nums text-[#26292B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9]"
                 />
                 <input
                   type="date"
                   aria-label="Fecha Fin"
                   value={endIso}
                   onChange={(e) => setEndIso(e.target.value)}
-                  className="h-10 w-full rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] px-2 text-xs tabular-nums text-[#26292B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9]"
+                  className="h-10 w-full min-w-[140px] rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] px-2.5 text-xs tabular-nums text-[#26292B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9]"
                 />
               </div>
             )}
@@ -818,15 +818,15 @@ export function ReportesPage(): React.JSX.Element {
               <table className="w-full border-collapse text-left text-xs">
                 <thead className="bg-[#003557] text-white">
                   <tr>
-                    <th className="px-3 py-2.5 font-semibold">Unidad</th>
-                    <th className="px-3 py-2.5 text-right font-semibold">Cargas</th>
-                    <th className="px-3 py-2.5 text-right font-semibold">Litros</th>
-                    <th className="px-3 py-2.5 text-right font-semibold">Importe</th>
-                    <th className="px-3 py-2.5 text-right font-semibold">Recorrido</th>
-                    <th className="px-3 py-2.5 text-right font-semibold">Rend. Prom.</th>
-                    <th className="px-3 py-2.5 text-right font-semibold">Presupuesto</th>
-                    <th className="px-3 py-2.5 text-right font-semibold">Desviación</th>
-                    <th className="px-3 py-2.5 text-right font-semibold">% Part.</th>
+                    <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white">Unidad</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Cargas</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Litros</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Importe</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Recorrido</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Rend. Prom.</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Presupuesto</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Desviación</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">% Part.</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[rgba(0,53,87,0.08)]">
@@ -906,16 +906,16 @@ export function ReportesPage(): React.JSX.Element {
               <table className="w-full border-collapse text-left text-xs">
                 <thead className="bg-[#003557] text-white">
                   <tr>
-                    <th className="px-3 py-2.5 font-semibold">Fecha</th>
-                    <th className="px-3 py-2.5 font-semibold">Folio</th>
-                    <th className="px-3 py-2.5 font-semibold">Unidad</th>
-                    <th className="px-3 py-2.5 font-semibold">Chofer</th>
-                    <th className="px-3 py-2.5 text-right font-semibold">Litros</th>
-                    <th className="px-3 py-2.5 text-right font-semibold">Precio/L</th>
-                    <th className="px-3 py-2.5 text-right font-semibold">Importe</th>
-                    <th className="px-3 py-2.5 text-right font-semibold">Km Ant.</th>
-                    <th className="px-3 py-2.5 text-right font-semibold">Km Act.</th>
-                    <th className="px-3 py-2.5 text-right font-semibold">Rend.</th>
+                    <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white">Fecha</th>
+                    <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white">Folio</th>
+                    <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white">Unidad</th>
+                    <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white">Chofer</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Litros</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Precio/L</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Importe</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Km Ant.</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Km Act.</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Rend.</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[rgba(0,53,87,0.08)]">
@@ -984,13 +984,13 @@ export function ReportesPage(): React.JSX.Element {
                 </h3>
                 <div className="report-scroll overflow-x-auto rounded-lg border border-[rgba(0,53,87,0.12)]">
                   <table className="w-full border-collapse text-left text-xs">
-                    <thead className="bg-[#EDF4F8] text-[#003557]">
+                    <thead className="bg-[#003557] text-white">
                       <tr>
-                        <th className="px-3 py-2 font-semibold">Unidad</th>
-                        <th className="px-3 py-2 text-right font-semibold">Cargas</th>
-                        <th className="px-3 py-2 text-right font-semibold">Litros</th>
-                        <th className="px-3 py-2 text-right font-semibold">Recorrido</th>
-                        <th className="px-3 py-2 text-right font-semibold">Subtotal MXN</th>
+                        <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white">Unidad</th>
+                        <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Cargas</th>
+                        <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Litros</th>
+                        <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Recorrido</th>
+                        <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Subtotal MXN</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[rgba(0,53,87,0.08)]">
@@ -1031,10 +1031,10 @@ export function ReportesPage(): React.JSX.Element {
                 <table className="w-full border-collapse text-left text-xs">
                   <thead className="bg-[#003557] text-white">
                     <tr>
-                      <th className="px-3 py-2.5 font-semibold">Unidad</th>
-                      <th className="px-3 py-2.5 text-right font-semibold">Reg.</th>
-                      <th className="px-3 py-2.5 text-right font-semibold">Importe</th>
-                      <th className="px-3 py-2.5 text-right font-semibold">% Part.</th>
+                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white">Unidad</th>
+                      <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Reg.</th>
+                      <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Importe</th>
+                      <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">% Part.</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[rgba(0,53,87,0.08)]">
@@ -1080,10 +1080,10 @@ export function ReportesPage(): React.JSX.Element {
                 <table className="w-full border-collapse text-left text-xs">
                   <thead className="bg-[#003557] text-white">
                     <tr>
-                      <th className="px-3 py-2.5 font-semibold">Tipo de Gasto</th>
-                      <th className="px-3 py-2.5 text-right font-semibold">Reg.</th>
-                      <th className="px-3 py-2.5 text-right font-semibold">Importe</th>
-                      <th className="px-3 py-2.5 text-right font-semibold">% Part.</th>
+                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white">Tipo de Gasto</th>
+                      <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Reg.</th>
+                      <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Importe</th>
+                      <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">% Part.</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[rgba(0,53,87,0.08)]">
@@ -1125,13 +1125,13 @@ export function ReportesPage(): React.JSX.Element {
               <table className="w-full border-collapse text-left text-xs">
                 <thead className="bg-[#003557] text-white">
                   <tr>
-                    <th className="px-3 py-2.5 font-semibold">Fecha</th>
-                    <th className="px-3 py-2.5 font-semibold">Folio</th>
-                    <th className="px-3 py-2.5 font-semibold">Unidad</th>
-                    <th className="px-3 py-2.5 font-semibold">Tipo</th>
-                    <th className="px-3 py-2.5 font-semibold">Proveedor</th>
-                    <th className="px-3 py-2.5 font-semibold">Descripción</th>
-                    <th className="px-3 py-2.5 text-right font-semibold">Importe</th>
+                    <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white">Fecha</th>
+                    <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white">Folio</th>
+                    <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white">Unidad</th>
+                    <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white">Tipo</th>
+                    <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white">Proveedor</th>
+                    <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white">Descripción</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Importe</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[rgba(0,53,87,0.08)]">
@@ -1175,11 +1175,11 @@ export function ReportesPage(): React.JSX.Element {
                 </h3>
                 <div className="report-scroll overflow-x-auto rounded-lg border border-[rgba(0,53,87,0.12)]">
                   <table className="w-full border-collapse text-left text-xs">
-                    <thead className="bg-[#EDF4F8] text-[#003557]">
+                    <thead className="bg-[#003557] text-white">
                       <tr>
-                        <th className="px-3 py-2 font-semibold">Unidad</th>
-                        <th className="px-3 py-2 text-right font-semibold">Registros</th>
-                        <th className="px-3 py-2 text-right font-semibold">Subtotal MXN</th>
+                        <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white">Unidad</th>
+                        <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Registros</th>
+                        <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Subtotal MXN</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[rgba(0,53,87,0.08)]">
@@ -1210,19 +1210,19 @@ export function ReportesPage(): React.JSX.Element {
             <table className="w-full border-collapse text-left text-xs">
               <thead className="bg-[#003557] text-white">
                 <tr>
-                  <th className="px-3 py-2.5 font-semibold">
+                  <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white">
                     {comparativePivot.groupBy === 'tipo' ? 'Tipo de Gasto' : 'Unidad'}
                   </th>
                   {comparativePivot.months.map((m) => (
-                    <th key={m} className="px-3 py-2.5 text-right font-semibold">
+                    <th key={m} className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] tabular-nums text-white">
                       {formatMonthKey(m)}
                     </th>
                   ))}
-                  <th className="px-3 py-2.5 text-right font-semibold">Total</th>
+                  <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Total</th>
                   {comparativePivot.periodMonths === 6 ? (
-                    <th className="px-3 py-2.5 text-right font-semibold">Prom. Mensual</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">Prom. Mensual</th>
                   ) : (
-                    <th className="px-3 py-2.5 text-right font-semibold">% Part.</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white">% Part.</th>
                   )}
                 </tr>
               </thead>

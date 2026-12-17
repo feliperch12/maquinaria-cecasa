@@ -544,7 +544,7 @@ export function InicioPage(): React.JSX.Element {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setReminderFilter(tab.id)}
-                  className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
+                  className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-medium transition-colors focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:focus-visible:ring-[#1E7A9E] ${
                     isActive
                       ? 'bg-[#003557] text-white dark:bg-[#1E7A9E]'
                       : 'text-[#58595B] hover:bg-[#EDF4F8] hover:text-[#26292B] dark:text-[#94A3B8] dark:hover:bg-[#192234] dark:hover:text-[#F1F5F9]'
@@ -650,13 +650,23 @@ export function InicioPage(): React.JSX.Element {
             <div className="mt-4 overflow-hidden rounded-xl border border-[rgba(0,53,87,0.12)] dark:border-[rgba(255,255,255,0.08)]">
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left text-xs">
-                  <thead className="bg-[#003557] text-[#F1F5F9] dark:bg-[#0F273B]">
+                  <thead className="bg-[#003557] text-white dark:bg-[#0F273B]">
                     <tr>
-                      <th className="px-3 py-2.5 font-semibold">Unidad</th>
-                      <th className="px-3 py-2.5 font-semibold">Avance</th>
-                      <th className="px-3 py-2.5 text-right font-semibold">Ejercido / Pres.</th>
-                      <th className="px-3 py-2.5 text-right font-semibold">Desviación</th>
-                      <th className="px-3 py-2.5 font-semibold">Estado</th>
+                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">
+                        Unidad
+                      </th>
+                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">
+                        Avance
+                      </th>
+                      <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">
+                        Ejercido / Pres.
+                      </th>
+                      <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">
+                        Desviación
+                      </th>
+                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">
+                        Estado
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[rgba(0,53,87,0.08)] dark:divide-[rgba(255,255,255,0.06)]">
@@ -667,16 +677,16 @@ export function InicioPage(): React.JSX.Element {
                           key={row.unidad.ID_Unidad}
                           className="hover:bg-[#EDF4F8]/50 dark:hover:bg-[#192234]/50"
                         >
-                          <td className="px-3 py-2.5">
+                          <td className="px-4 py-2.5">
                             <div className="font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD]">
                               {row.unidad.Codigo}
                             </div>
-                            <div className="max-w-[180px] truncate text-[11px] text-[#58595B] dark:text-[#94A3B8]">
+                            <div className="max-w-[125px] truncate text-[11px] text-[#58595B] dark:text-[#94A3B8]">
                               {row.unidad.Modelo}
                             </div>
                           </td>
-                          <td className="px-3 py-2.5">
-                            <div className="flex w-28 flex-col gap-1">
+                          <td className="px-4 py-2.5">
+                            <div className="flex w-20 flex-col gap-1">
                               <div className="h-2 w-full overflow-hidden rounded-full bg-[#EDF4F8] dark:bg-[#192234]">
                                 <div
                                   className={`h-full rounded-full ${BUDGET_BAR_CLASSES[row.semaforo]}`}
@@ -690,7 +700,7 @@ export function InicioPage(): React.JSX.Element {
                               </span>
                             </div>
                           </td>
-                          <td className="px-3 py-2.5 text-right tabular-nums">
+                          <td className="px-4 py-2.5 text-right whitespace-nowrap tabular-nums">
                             <div className="font-semibold text-[#26292B] dark:text-[#F1F5F9]">
                               {formatCurrencyMXN(row.importePeriodo, false)}
                             </div>
@@ -699,7 +709,7 @@ export function InicioPage(): React.JSX.Element {
                             </div>
                           </td>
                           <td
-                            className={`px-3 py-2.5 text-right font-semibold tabular-nums ${
+                            className={`px-4 py-2.5 text-right font-semibold whitespace-nowrap tabular-nums ${
                               row.desviacionMXN > 0
                                 ? 'text-[#C62828] dark:text-[#FCA5A5]'
                                 : 'text-[#499443] dark:text-[#86EFAC]'
@@ -708,7 +718,7 @@ export function InicioPage(): React.JSX.Element {
                             {row.desviacionMXN > 0 ? '+' : ''}
                             {formatCurrencyMXN(row.desviacionMXN, false)}
                           </td>
-                          <td className="px-3 py-2.5">
+                          <td className="px-4 py-2.5 whitespace-nowrap">
                             <span
                               className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${BUDGET_SEMAFORO_CLASSES[row.semaforo]}`}
                             >

@@ -9,12 +9,12 @@ import {
   ShieldCheck,
   Truck,
 } from 'lucide-react';
+import type { EcosystemApp, EcosystemConfig } from './types/ecosystem';
 import {
   buildAppUrlWithTheme,
   detectActiveTheme,
   type ThemeMode,
-} from '../../hooks/useCecasaTheme';
-import type { EcosystemApp, EcosystemConfig } from '../../types/ecosystem';
+} from './theme/useCecasaTheme';
 
 export const DEFAULT_REGISTRY_URL = 'https://ecosistema-cecasa.vercel.app/apps.json';
 export const ECOSYSTEM_CACHE_KEY = 'cecasa_ecosystem_apps_v1';
@@ -54,8 +54,8 @@ export const FALLBACK_APPS: EcosystemApp[] = [
     subtitle: 'Flotilla y Mantenimiento',
     url: '',
     icon: 'Truck',
-    status: 'active',
-    accent: '#1E7A9E',
+    status: 'coming_soon',
+    accent: '#003557',
   },
 ];
 
@@ -166,7 +166,7 @@ function writeCachedPayload(registryUrl: string, data: EcosystemConfig): void {
 
     window.localStorage.setItem(ECOSYSTEM_CACHE_KEY, JSON.stringify(payload));
   } catch {
-    // Ignorar errores de almacenamiento restringido.
+    // Ignora errores de almacenamiento restringido o cuota llena.
   }
 }
 
@@ -272,7 +272,6 @@ export function AppSwitcher({
 
   const currentApp =
     config.apps.find((app) => app.id === currentAppId) ??
-    FALLBACK_APPS.find((app) => app.id === currentAppId) ??
     config.apps[0] ??
     FALLBACK_APPS[0];
 
@@ -296,8 +295,8 @@ export function AppSwitcher({
         title={collapsed ? `${currentApp.name} — Cambiar aplicación` : undefined}
         className={
           collapsed
-            ? 'flex h-10 w-10 items-center justify-center rounded-lg border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] text-[#003557] transition-colors hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826] dark:focus-visible:ring-[#1E7A9E]'
-            : 'flex w-full items-center justify-between gap-2.5 rounded-lg border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-3 py-2 text-left transition-colors hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:hover:bg-[#121826] dark:focus-visible:ring-[#1E7A9E]'
+            ? 'flex h-10 w-10 items-center justify-center rounded-lg border border-[#003557]/15 bg-[#FFFFFF] text-[#003557] transition-colors hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826] dark:text-[#F1F5F9] dark:hover:bg-[#192234] dark:focus-visible:ring-[#1E7A9E]'
+            : 'flex w-full items-center justify-between gap-2.5 rounded-lg border border-[#003557]/15 bg-[#FFFFFF] px-3 py-2 text-left transition-colors hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826] dark:hover:bg-[#192234] dark:focus-visible:ring-[#1E7A9E]'
         }
       >
         {collapsed ? (
@@ -317,11 +316,11 @@ export function AppSwitcher({
                 {renderEcosystemIcon(currentApp.icon, 'h-4 w-4')}
               </span>
               <span className="min-w-0">
-                <span className="block truncate text-xs font-semibold leading-tight text-[#26292B] dark:text-[#F1F5F9]">
+                <span className="block truncate text-sm font-semibold leading-tight text-[#26292B] dark:text-[#F1F5F9]">
                   {currentApp.name}
                 </span>
                 <span className="block truncate text-[11px] font-medium leading-tight text-[#58595B] dark:text-[#94A3B8]">
-                  Ecosistema CECASA
+                  {currentApp.subtitle}
                 </span>
               </span>
             </span>
@@ -339,9 +338,9 @@ export function AppSwitcher({
         <div
           role="menu"
           aria-label="Aplicaciones del Ecosistema CECASA"
-          className={`absolute z-50 rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] p-2 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826] ${menuPositionClass}`}
+          className={`absolute z-50 rounded-xl border border-[#003557]/15 bg-[#FFFFFF] p-2 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826] ${menuPositionClass}`}
         >
-          <div className="flex items-center justify-between border-b border-[rgba(0,53,87,0.1)] px-2.5 pb-2 pt-1 dark:border-[rgba(255,255,255,0.08)]">
+          <div className="flex items-center justify-between border-b border-[#003557]/10 px-2.5 pb-2 pt-1 dark:border-[rgba(255,255,255,0.08)]">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[#58595B] dark:text-[#94A3B8]">
               Ecosistema CECASA
             </span>
@@ -358,7 +357,7 @@ export function AppSwitcher({
                     <div
                       role="menuitem"
                       aria-current="page"
-                      className="flex items-center justify-between gap-2 rounded-lg border border-[rgba(0,53,87,0.12)] bg-[#EDF4F8] px-2.5 py-2 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234]"
+                      className="flex items-center justify-between gap-2 rounded-lg border border-[#003557]/15 bg-[#EDF4F8] px-2.5 py-2 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234]"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         <span
@@ -368,7 +367,7 @@ export function AppSwitcher({
                           {renderEcosystemIcon(app.icon, 'h-4 w-4')}
                         </span>
                         <div className="min-w-0">
-                          <p className="truncate text-xs font-semibold text-[#003557] dark:text-[#F1F5F9]">
+                          <p className="truncate text-sm font-semibold text-[#003557] dark:text-[#F1F5F9]">
                             {app.name}
                           </p>
                           <p className="truncate text-[11px] text-[#58595B] dark:text-[#94A3B8]">
@@ -401,7 +400,7 @@ export function AppSwitcher({
                           {renderEcosystemIcon(app.icon, 'h-4 w-4')}
                         </span>
                         <div className="min-w-0">
-                          <p className="truncate text-xs font-medium text-[#26292B] dark:text-[#F1F5F9]">
+                          <p className="truncate text-sm font-medium text-[#26292B] dark:text-[#F1F5F9]">
                             {app.name}
                           </p>
                           <p className="truncate text-[11px] text-[#58595B] dark:text-[#94A3B8]">
@@ -423,7 +422,7 @@ export function AppSwitcher({
                     role="menuitem"
                     href={buildAppUrlWithTheme(app.url, activeTheme)}
                     onClick={() => setOpen(false)}
-                    className="group flex items-center justify-between gap-2 rounded-lg border border-transparent px-2.5 py-2 transition-colors hover:border-[rgba(0,53,87,0.12)] hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:hover:border-[rgba(255,255,255,0.08)] dark:hover:bg-[#192234] dark:focus-visible:ring-[#1E7A9E]"
+                    className="group flex items-center justify-between gap-2 rounded-lg border border-transparent px-2.5 py-2 transition-colors hover:border-[#003557]/12 hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:hover:border-[rgba(255,255,255,0.08)] dark:hover:bg-[#192234] dark:focus-visible:ring-[#1E7A9E]"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
                       <span
@@ -433,7 +432,7 @@ export function AppSwitcher({
                         {renderEcosystemIcon(app.icon, 'h-4 w-4')}
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-medium text-[#26292B] dark:text-[#F1F5F9]">
+                        <p className="truncate text-sm font-medium text-[#26292B] dark:text-[#F1F5F9]">
                           {app.name}
                         </p>
                         <p className="truncate text-[11px] text-[#58595B] dark:text-[#94A3B8]">

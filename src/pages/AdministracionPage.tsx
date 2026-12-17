@@ -23,14 +23,14 @@ import { AttachmentBadge } from '../components/ui/AttachmentBadge';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { EmptyState } from '../components/ui/EmptyState';
 import {
+  formatRoleLabel,
   MultiSelectFilter,
   type MultiSelectOption,
-} from '../components/ui/MultiSelectFilter';
+} from '../kit';
 import {
   SPLIT_VIEW_ACTIVE_ROW_CLASS,
   SplitViewDrawer,
 } from '../components/ui/SplitViewDrawer';
-import { formatRoleLabel } from '../components/layout/UserImpersonationSelect';
 import { AREAS_CATALOGO, TIPOS_BIDON } from '../constants/catalogs';
 import { REFERENCE_CUTOFF_DATE, useAppContext } from '../context/AppContext';
 import type {
@@ -586,7 +586,7 @@ export function AdministracionPage(): React.JSX.Element {
     }
     return {
       title: 'Eliminar usuario',
-      description: `¿Confirmas eliminar al usuario ${deleteTarget.item.NOMBRE_COMPLETO} (${deleteTarget.item.EMAIL}) de CAT_USUARIOS?`,
+      description: `¿Confirmas eliminar al usuario ${deleteTarget.item.NOMBRE_COMPLETO} (${deleteTarget.item.EMAIL}) del directorio?`,
     };
   }, [deleteTarget]);
 
@@ -609,7 +609,7 @@ export function AdministracionPage(): React.JSX.Element {
           <p className="text-xs tabular-nums text-[#58595B] dark:text-[#94A3B8]">
             {data.choferes.length} choferes ({expiredLicensesCount} licencias vencidas) ·{' '}
             {data.bidones.length} bidones en catálogo
-            {canViewUsuariosTab ? ` · ${data.usuarios.length} usuarios CAT_USUARIOS` : ''}
+            {canViewUsuariosTab ? ` · ${data.usuarios.length} usuarios registrados` : ''}
           </p>
         </div>
       </div>
@@ -625,7 +625,7 @@ export function AdministracionPage(): React.JSX.Element {
           role="tab"
           aria-selected={activeTab === 'choferes'}
           onClick={() => setActiveTab('choferes')}
-          className={`inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-xs font-semibold transition-colors ${
+          className={`inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:focus-visible:ring-[#1E7A9E] ${
             activeTab === 'choferes'
               ? 'bg-[#003557] text-[#F1F5F9] dark:bg-[#1E7A9E] dark:text-white'
               : 'text-[#58595B] hover:bg-[#EDF4F8] hover:text-[#26292B] dark:text-[#94A3B8] dark:hover:bg-[#192234] dark:hover:text-[#F1F5F9]'
@@ -649,7 +649,7 @@ export function AdministracionPage(): React.JSX.Element {
           role="tab"
           aria-selected={activeTab === 'bidones'}
           onClick={() => setActiveTab('bidones')}
-          className={`inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-xs font-semibold transition-colors ${
+          className={`inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:focus-visible:ring-[#1E7A9E] ${
             activeTab === 'bidones'
               ? 'bg-[#003557] text-[#F1F5F9] dark:bg-[#1E7A9E] dark:text-white'
               : 'text-[#58595B] hover:bg-[#EDF4F8] hover:text-[#26292B] dark:text-[#94A3B8] dark:hover:bg-[#192234] dark:hover:text-[#F1F5F9]'
@@ -674,14 +674,14 @@ export function AdministracionPage(): React.JSX.Element {
             role="tab"
             aria-selected={activeTab === 'usuarios'}
             onClick={() => setActiveTab('usuarios')}
-            className={`inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-xs font-semibold transition-colors ${
+            className={`inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:focus-visible:ring-[#1E7A9E] ${
               activeTab === 'usuarios'
                 ? 'bg-[#003557] text-[#F1F5F9] dark:bg-[#1E7A9E] dark:text-white'
                 : 'text-[#58595B] hover:bg-[#EDF4F8] hover:text-[#26292B] dark:text-[#94A3B8] dark:hover:bg-[#192234] dark:hover:text-[#F1F5F9]'
             }`}
           >
             <Users className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Usuarios y RBAC</span>
+            <span>Usuarios y Permisos</span>
             <span
               className={`rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
                 activeTab === 'usuarios'
@@ -738,14 +738,14 @@ export function AdministracionPage(): React.JSX.Element {
                   className="inline-flex h-10 items-center justify-center gap-2 rounded-[4px] bg-[#003557] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#176180] dark:bg-[#1E7A9E] dark:hover:bg-[#176180]"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>+ Nuevo chofer</span>
+                  <span>Nuevo chofer</span>
                 </button>
               ) : null}
             </div>
           </div>
 
           {/* Layout Split-View */}
-          <div className="flex flex-col gap-5 xl:flex-row xl:items-start">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
             <div className="min-w-0 flex-1 overflow-hidden rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]">
               {choferRows.length === 0 ? (
                 <EmptyState
@@ -756,14 +756,14 @@ export function AdministracionPage(): React.JSX.Element {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-left text-xs">
-                    <thead className="bg-[#003557] text-[#F1F5F9] dark:bg-[#0F273B]">
+                    <thead className="bg-[#003557] text-white dark:bg-[#0F273B]">
                       <tr>
-                        <th className="px-4 py-3 font-semibold">Chofer</th>
-                        <th className="px-4 py-3 font-semibold">Área</th>
-                        <th className="px-4 py-3 font-semibold">Licencia</th>
-                        <th className="px-4 py-3 font-semibold">Vencimiento</th>
-                        <th className="px-4 py-3 font-semibold">Estatus</th>
-                        <th className="px-4 py-3 text-right font-semibold">Unidades</th>
+                        <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Chofer</th>
+                        <th className={`bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B] ${selectedChoferDetail ? 'hidden' : ''}`}>Área</th>
+                        <th className={`bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B] ${selectedChoferDetail ? 'hidden' : ''}`}>Licencia</th>
+                        <th className={`bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B] ${selectedChoferDetail ? 'hidden' : ''}`}>Vencimiento</th>
+                        <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Estatus</th>
+                        <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Unidades</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[rgba(0,53,87,0.08)] dark:divide-[rgba(255,255,255,0.06)]">
@@ -784,17 +784,17 @@ export function AdministracionPage(): React.JSX.Element {
                             }`}
                           >
                             <td className="px-4 py-3">
-                              <div className="font-semibold text-[#26292B] dark:text-[#F1F5F9]">
+                              <div className="truncate font-semibold text-[#26292B] dark:text-[#F1F5F9]">
                                 {chofer.Nombre_Completo}
                               </div>
                               <div className="text-[11px] tabular-nums text-[#58595B] dark:text-[#94A3B8]">
                                 {chofer.ID_Chofer} · {formatDisplayText(chofer.Telefono, 'Sin teléfono')}
                               </div>
                             </td>
-                            <td className="px-4 py-3 text-[#26292B] dark:text-[#F1F5F9]">
+                            <td className={`px-4 py-3 text-[#26292B] dark:text-[#F1F5F9] ${selectedChoferDetail ? 'hidden' : ''}`}>
                               {formatDisplayText(chofer.Area)}
                             </td>
-                            <td className="px-4 py-3">
+                            <td className={`px-4 py-3 ${selectedChoferDetail ? 'hidden' : ''}`}>
                               <div className="font-medium tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
                                 <AttachmentBadge value={chofer.Licencia} urlLabel="Ver licencia" />
                               </div>
@@ -802,7 +802,7 @@ export function AdministracionPage(): React.JSX.Element {
                                 {chofer.Tipo_Licencia}
                               </div>
                             </td>
-                            <td className="px-4 py-3 tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+                            <td className={`px-4 py-3 tabular-nums text-[#58595B] dark:text-[#94A3B8] ${selectedChoferDetail ? 'hidden' : ''}`}>
                               {formatShortDate(chofer.Fecha_Licencia)}
                             </td>
                             <td className="px-4 py-3">
@@ -1083,7 +1083,7 @@ export function AdministracionPage(): React.JSX.Element {
                   className="inline-flex h-10 items-center justify-center gap-2 rounded-[4px] bg-[#003557] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#176180] dark:bg-[#1E7A9E] dark:hover:bg-[#176180]"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>+ Nuevo bidón</span>
+                  <span>Nuevo bidón</span>
                 </button>
               ) : null}
             </div>
@@ -1099,16 +1099,16 @@ export function AdministracionPage(): React.JSX.Element {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left text-xs">
-                  <thead className="bg-[#003557] text-[#F1F5F9] dark:bg-[#0F273B]">
+                  <thead className="bg-[#003557] text-white dark:bg-[#0F273B]">
                     <tr>
-                      <th className="px-4 py-3 font-semibold">Código</th>
-                      <th className="px-4 py-3 font-semibold">Nombre / Obra</th>
-                      <th className="px-4 py-3 font-semibold">Tipo de Combustible</th>
-                      <th className="px-4 py-3 font-semibold">Encargado</th>
-                      <th className="px-4 py-3 text-right font-semibold">Recargas</th>
-                      <th className="px-4 py-3 text-right font-semibold">Litros acumulados</th>
+                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Código</th>
+                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Nombre / Obra</th>
+                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Tipo de Combustible</th>
+                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Encargado</th>
+                      <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Recargas</th>
+                      <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Litros acumulados</th>
                       {!readOnly ? (
-                        <th className="px-4 py-3 text-right font-semibold">Acciones</th>
+                        <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Acciones</th>
                       ) : null}
                     </tr>
                   </thead>
@@ -1193,14 +1193,14 @@ export function AdministracionPage(): React.JSX.Element {
         </section>
       ) : null}
 
-      {/* TAB 3: USUARIOS Y RBAC */}
+      {/* TAB 3: USUARIOS Y PERMISOS */}
       {activeTab === 'usuarios' && canViewUsuariosTab ? (
-        <section aria-label="Usuarios y RBAC" className="flex flex-col gap-4">
+        <section aria-label="Usuarios y Permisos" className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] p-3 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]">
             <div className="inline-flex items-center gap-2 text-xs text-[#58595B] dark:text-[#94A3B8]">
               <ShieldCheck className="h-4 w-4 text-[#003557] dark:text-[#1E7A9E]" aria-hidden="true" />
               <span>
-                Catálogo maestro <strong className="font-semibold text-[#26292B] dark:text-[#F1F5F9]">CAT_USUARIOS</strong> · Control de acceso por rol y área
+                Directorio de usuarios y permisos · Control de acceso por rol y área
               </span>
             </div>
 
@@ -1214,7 +1214,7 @@ export function AdministracionPage(): React.JSX.Element {
                 className="inline-flex h-10 items-center justify-center gap-2 rounded-[4px] bg-[#003557] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#176180] dark:bg-[#1E7A9E] dark:hover:bg-[#176180]"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>+ Nuevo usuario</span>
+                <span>Nuevo usuario</span>
               </button>
             ) : null}
           </div>
@@ -1229,17 +1229,17 @@ export function AdministracionPage(): React.JSX.Element {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left text-xs">
-                  <thead className="bg-[#003557] text-[#F1F5F9] dark:bg-[#0F273B]">
+                  <thead className="bg-[#003557] text-white dark:bg-[#0F273B]">
                     <tr>
-                      <th className="px-4 py-3 font-semibold">Nombre completo</th>
-                      <th className="px-4 py-3 font-semibold">Correo electrónico</th>
-                      <th className="px-4 py-3 font-semibold">Rol</th>
-                      <th className="px-4 py-3 font-semibold">Área</th>
-                      <th className="px-4 py-3 font-semibold">Jefe de Área</th>
-                      <th className="px-4 py-3 font-semibold">Estatus</th>
-                      <th className="px-4 py-3 font-semibold">PIN</th>
+                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Nombre completo</th>
+                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Correo electrónico</th>
+                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Rol</th>
+                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Área</th>
+                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Jefe de Área</th>
+                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Estatus</th>
+                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">PIN</th>
                       {!readOnly ? (
-                        <th className="px-4 py-3 text-right font-semibold">Acciones</th>
+                        <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Acciones</th>
                       ) : null}
                     </tr>
                   </thead>

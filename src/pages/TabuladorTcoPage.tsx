@@ -530,7 +530,7 @@ export function TabuladorTcoPage(): React.JSX.Element {
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveTab(tabKey)}
-              className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+              className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:focus-visible:ring-[#1E7A9E] ${
                 isActive
                   ? 'bg-[#003557] text-white dark:bg-[#1E7A9E]'
                   : 'text-[#58595B] hover:bg-[#EDF4F8] hover:text-[#26292B] dark:text-[#94A3B8] dark:hover:bg-[#192234] dark:hover:text-[#F1F5F9]'
@@ -555,19 +555,19 @@ export function TabuladorTcoPage(): React.JSX.Element {
               <table className="w-full border-collapse text-left text-xs">
                 <thead className="bg-[#003557] text-white dark:bg-[#0F273B]">
                   <tr>
-                    <th className="px-4 py-3 font-semibold">Unidad</th>
-                    <th className="px-4 py-3 text-right font-semibold">Valuación Base</th>
-                    <th className="px-4 py-3 text-right font-semibold">Combustible</th>
-                    <th className="px-4 py-3 text-right font-semibold">Gastos / Rep.</th>
+                    <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Unidad</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Valuación Base</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Combustible</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Gastos / Rep.</th>
                     <th
-                      className="px-4 py-3 text-right font-semibold"
+                      className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]"
                       title={`Seguro prorrateado al horizonte ${horizon} según vigencia anualizada`}
                     >
                       Seguro (período)
                     </th>
-                    <th className="px-4 py-3 text-right font-semibold">Total TCO</th>
-                    <th className="px-4 py-3 text-right font-semibold">Ratio</th>
-                    <th className="px-4 py-3 font-semibold">Semáforo</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Total TCO</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Ratio</th>
+                    <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Semáforo</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[rgba(0,53,87,0.08)] dark:divide-[rgba(255,255,255,0.06)]">
@@ -691,14 +691,14 @@ export function TabuladorTcoPage(): React.JSX.Element {
               <table className="w-full border-collapse text-left text-xs">
                 <thead className="bg-[#003557] text-white dark:bg-[#0F273B]">
                   <tr>
-                    <th className="px-4 py-3 font-semibold">Unidad</th>
+                    <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Unidad</th>
                     {rawGastosPivot.months.map((m) => (
-                      <th key={m} className="px-3 py-3 text-right font-semibold tabular-nums">
+                      <th key={m} className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] tabular-nums text-white dark:bg-[#0F273B]">
                         {formatMonthKey(m)}
                       </th>
                     ))}
-                    <th className="px-4 py-3 text-right font-semibold">Prom. Mensual</th>
-                    <th className="px-4 py-3 text-right font-semibold">Total Período</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Prom. Mensual</th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Total Período</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[rgba(0,53,87,0.08)] dark:divide-[rgba(255,255,255,0.06)]">
@@ -804,15 +804,15 @@ export function TabuladorTcoPage(): React.JSX.Element {
             <table className="w-full border-collapse text-left text-xs">
               <thead className="bg-[#003557] text-white dark:bg-[#0F273B]">
                 <tr>
-                  <th className="px-4 py-3 font-semibold">Unidad</th>
+                  <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Unidad</th>
                   {rawFuelPivot.months.map((m) => (
-                    <th key={m} className="px-3 py-3 text-right font-semibold tabular-nums">
+                    <th key={m} className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] tabular-nums text-white dark:bg-[#0F273B]">
                       {formatMonthKey(m)}
                     </th>
                   ))}
-                  <th className="px-4 py-3 text-right font-semibold">Litros Período</th>
-                  <th className="px-4 py-3 text-right font-semibold">Prom. Mensual</th>
-                  <th className="px-4 py-3 text-right font-semibold">Total Período</th>
+                  <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Litros Período</th>
+                  <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Prom. Mensual</th>
+                  <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Total Período</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[rgba(0,53,87,0.08)] dark:divide-[rgba(255,255,255,0.06)]">

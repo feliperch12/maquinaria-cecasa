@@ -1,6 +1,6 @@
 export const PIN_REGEX = /^\d{4,6}$/;
-export const MAQUINARIA_AUTH_LOCAL_KEY = 'maquinaria_cecasa_auth_user_v2';
-export const MAQUINARIA_AUTH_SESSION_KEY = 'maquinaria_cecasa_auth_session_v2';
+export const DEFAULT_AUTH_LOCAL_KEY = 'cecasa_auth_user_v2';
+export const DEFAULT_AUTH_SESSION_KEY = 'cecasa_auth_session_v2';
 
 export interface AuthSessionUser {
   ID_USUARIO: string;
@@ -56,8 +56,8 @@ function resolveStorageKeys(keys?: AuthStorageKeys): {
   legacySessionKeys: readonly string[];
 } {
   return {
-    localKey: keys?.localKey ?? MAQUINARIA_AUTH_LOCAL_KEY,
-    sessionKey: keys?.sessionKey ?? MAQUINARIA_AUTH_SESSION_KEY,
+    localKey: keys?.localKey ?? DEFAULT_AUTH_LOCAL_KEY,
+    sessionKey: keys?.sessionKey ?? DEFAULT_AUTH_SESSION_KEY,
     legacyLocalKeys: keys?.legacyLocalKeys ?? ['cecasa_auth_user_v1'],
     legacySessionKeys: keys?.legacySessionKeys ?? ['cecasa_auth_session_v1'],
   };
@@ -86,6 +86,7 @@ function getSafeStorage(kind: 'localStorage' | 'sessionStorage'): StorageLike | 
 
 /**
  * Genera un sello determinístico ligado al ID_USUARIO y PIN efectivo mediante FNV-1a de 32 bits.
+ * Si el PIN cambia en el catálogo, el sello deja de coincidir e invalida sesiones abiertas.
  */
 export function computeCredentialSeal(
   user: Pick<AuthSessionUser, 'ID_USUARIO' | 'PIN_ACCESO'>,
@@ -172,7 +173,7 @@ export function clearLegacyAuthStorage(
     try {
       localRef?.removeItem(legacyKey);
     } catch {
-      // Ignorar restricciones.
+      // Ignorar errores de almacenamiento restringido.
     }
   }
 
@@ -180,7 +181,7 @@ export function clearLegacyAuthStorage(
     try {
       sessionRef?.removeItem(legacyKey);
     } catch {
-      // Ignorar restricciones.
+      // Ignorar errores de almacenamiento restringido.
     }
   }
 }
@@ -199,13 +200,13 @@ export function clearAuthSession(
   try {
     localRef?.removeItem(resolved.localKey);
   } catch {
-    // Ignorar restricciones.
+    // Ignorar errores de almacenamiento restringido.
   }
 
   try {
     sessionRef?.removeItem(resolved.sessionKey);
   } catch {
-    // Ignorar restricciones.
+    // Ignorar errores de almacenamiento restringido.
   }
 }
 
@@ -231,7 +232,7 @@ export function saveAuthSession(
       localRef?.removeItem(resolved.localKey);
     }
   } catch {
-    // Ignorar restricciones.
+    // Ignorar errores de almacenamiento restringido.
   }
 }
 
@@ -255,7 +256,7 @@ export function readAuthSession(
       return localSession;
     }
   } catch {
-    // Ignorar restricciones.
+    // Ignorar errores de almacenamiento restringido.
   }
 
   try {
@@ -267,7 +268,7 @@ export function readAuthSession(
       return sessionSession;
     }
   } catch {
-    // Ignorar restricciones.
+    // Ignorar errores de almacenamiento restringido.
   }
 
   return null;

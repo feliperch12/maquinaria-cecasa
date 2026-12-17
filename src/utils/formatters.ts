@@ -134,7 +134,7 @@ export function parseAttachmentRef(value: string | null | undefined): ParsedAtta
     (/\//.test(display) && /\.(pdf|png|jpe?g|webp|heic|gif)$/i.test(display));
 
   if (looksLikeAppSheetPath) {
-    return { kind: 'appsheet', raw: display, label: 'Archivo en AppSheet' };
+    return { kind: 'appsheet', raw: display, label: 'Adjunto histórico' };
   }
 
   return { kind: 'text', raw: display, label: display };

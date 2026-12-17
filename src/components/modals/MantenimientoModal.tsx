@@ -310,7 +310,7 @@ export function MantenimientoModal({
               value={form.Factura}
               onChange={(nextValue) => setForm((prev) => ({ ...prev, Factura: nextValue }))}
               category="Facturas_Mantenimiento"
-              placeholder="Folio de factura, ruta AppSheet o enlace de Drive"
+              placeholder="Folio de factura o enlace de documento"
               disabled={submitting}
             />
           </div>

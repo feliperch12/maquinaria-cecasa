@@ -22,7 +22,7 @@ import { EmptyState } from '../components/ui/EmptyState';
 import {
   MultiSelectFilter,
   type MultiSelectOption,
-} from '../components/ui/MultiSelectFilter';
+} from '../kit';
 import {
   SPLIT_VIEW_ACTIVE_ROW_CLASS,
   SplitViewDrawer,
@@ -192,7 +192,7 @@ export function OperacionPage(): React.JSX.Element {
   const [selectedMeses, setSelectedMeses] = useState<string[]>([]);
   const [selectedUnidades, setSelectedUnidades] = useState<string[]>([]);
   const [selectedTipos, setSelectedTipos] = useState<string[]>([]);
-  const [selectedId, setSelectedId] = useState<string>('');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [modalState, setModalState] = useState<ModalState>({ type: 'closed' });
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
@@ -532,40 +532,32 @@ export function OperacionPage(): React.JSX.Element {
   // Registro activo en SplitViewDrawer
   const activeCombustible = useMemo(
     () =>
-      activeTab === 'combustible'
-        ? filteredCombustible.find((r) => r.ID_Registro === selectedId) ??
-          filteredCombustible[0] ??
-          null
+      activeTab === 'combustible' && selectedId
+        ? filteredCombustible.find((r) => r.ID_Registro === selectedId) ?? null
         : null,
     [activeTab, filteredCombustible, selectedId],
   );
 
   const activeGasto = useMemo(
     () =>
-      activeTab === 'gastos'
-        ? filteredGastos.find((r) => r.ID_Registro === selectedId) ??
-          filteredGastos[0] ??
-          null
+      activeTab === 'gastos' && selectedId
+        ? filteredGastos.find((r) => r.ID_Registro === selectedId) ?? null
         : null,
     [activeTab, filteredGastos, selectedId],
   );
 
   const activeBidon = useMemo(
     () =>
-      activeTab === 'bidones'
-        ? filteredBidones.find((r) => r.ID_Registro === selectedId) ??
-          filteredBidones[0] ??
-          null
+      activeTab === 'bidones' && selectedId
+        ? filteredBidones.find((r) => r.ID_Registro === selectedId) ?? null
         : null,
     [activeTab, filteredBidones, selectedId],
   );
 
   const activeMantenimiento = useMemo(
     () =>
-      activeTab === 'mantenimiento'
-        ? filteredMantenimientos.find((r) => r.ID_Registro === selectedId) ??
-          filteredMantenimientos[0] ??
-          null
+      activeTab === 'mantenimiento' && selectedId
+        ? filteredMantenimientos.find((r) => r.ID_Registro === selectedId) ?? null
         : null,
     [activeTab, filteredMantenimientos, selectedId],
   );
@@ -578,7 +570,7 @@ export function OperacionPage(): React.JSX.Element {
     setSelectedMeses([]);
     setSelectedUnidades([]);
     setSelectedTipos([]);
-    setSelectedId('');
+    setSelectedId(null);
   };
 
   const handleClearFilters = (): void => {
@@ -782,7 +774,7 @@ export function OperacionPage(): React.JSX.Element {
           break;
       }
       if (selectedId === deleteTarget.id) {
-        setSelectedId('');
+        setSelectedId(null);
       }
       pushToast('success', 'Registro eliminado', `Se eliminó ${deleteTarget.label}.`);
       setDeleteTarget(null);
@@ -875,7 +867,7 @@ export function OperacionPage(): React.JSX.Element {
               type="button"
               onClick={() => handleTabChange(tab.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`inline-flex flex-1 min-w-[160px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+              className={`inline-flex flex-1 min-w-[160px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-colors focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:focus-visible:ring-[#1E7A9E] ${
                 isActive
                   ? 'bg-[#003557] text-white dark:bg-[#1E7A9E]'
                   : 'text-[#58595B] hover:bg-[#EDF4F8] hover:text-[#003557] dark:text-[#94A3B8] dark:hover:bg-[#192234] dark:hover:text-[#F1F5F9]'
@@ -941,7 +933,7 @@ export function OperacionPage(): React.JSX.Element {
       </section>
 
       {/* Layout Split-View */}
-      <div className="flex flex-col gap-5 xl:flex-row xl:items-start">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
         {/* Izquierda: Tabla cronológica descendente */}
         <div className="min-w-0 flex-1">
           {currentRowCount === 0 ? (
@@ -974,16 +966,48 @@ export function OperacionPage(): React.JSX.Element {
               <div>
                 {activeTab === 'combustible' ? (
                   <table className="w-full border-collapse text-left text-xs">
-                    <thead className="bg-[#003557] text-[#F1F5F9] dark:bg-[#0F273B]">
+                    <thead className="bg-[#003557] text-white dark:bg-[#0F273B]">
                       <tr>
-                        <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Fecha</th>
-                        <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Folio</th>
-                        <th className="px-3 py-2.5 font-semibold">Unidad</th>
-                        <th className="px-3 py-2.5 font-semibold">Chofer</th>
-                        <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Litros</th>
-                        <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Precio</th>
-                        <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Importe</th>
-                        <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Rend.</th>
+                        <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">
+                          Fecha
+                        </th>
+                        <th
+                          className={`bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B] ${
+                            drawerOpen ? 'hidden' : ''
+                          }`}
+                        >
+                          Folio
+                        </th>
+                        <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">
+                          Unidad
+                        </th>
+                        <th
+                          className={`bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B] ${
+                            drawerOpen ? 'hidden' : ''
+                          }`}
+                        >
+                          Chofer
+                        </th>
+                        <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">
+                          Litros
+                        </th>
+                        <th
+                          className={`bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B] ${
+                            drawerOpen ? 'hidden' : ''
+                          }`}
+                        >
+                          Precio
+                        </th>
+                        <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">
+                          Importe
+                        </th>
+                        <th
+                          className={`bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B] ${
+                            drawerOpen ? 'hidden' : ''
+                          }`}
+                        >
+                          Rend.
+                        </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[rgba(0,53,87,0.08)] dark:divide-[rgba(255,255,255,0.06)]">
@@ -999,28 +1023,44 @@ export function OperacionPage(): React.JSX.Element {
                               isActive ? SPLIT_VIEW_ACTIVE_ROW_CLASS : ''
                             }`}
                           >
-                            <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+                            <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-[#58595B] dark:text-[#94A3B8]">
                               {formatShortDate(reg.Fecha)}
                             </td>
-                            <td className="whitespace-nowrap px-3 py-2.5 font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD]">
+                            <td
+                              className={`whitespace-nowrap px-4 py-2.5 font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD] ${
+                                drawerOpen ? 'hidden' : ''
+                              }`}
+                            >
                               {formatDisplayText(reg.Folio_Nota)}
                             </td>
-                            <td className="max-w-[140px] truncate px-3 py-2.5 font-medium text-[#26292B] dark:text-[#F1F5F9]">
+                            <td className="max-w-[140px] truncate px-4 py-2.5 font-medium text-[#26292B] dark:text-[#F1F5F9]">
                               {formatUnidadLabel(unidad, reg.ID_Unidad)}
                             </td>
-                            <td className="max-w-[130px] truncate px-3 py-2.5 text-[#58595B] dark:text-[#94A3B8]">
+                            <td
+                              className={`max-w-[130px] truncate px-4 py-2.5 text-[#58595B] dark:text-[#94A3B8] ${
+                                drawerOpen ? 'hidden' : ''
+                              }`}
+                            >
                               {formatDisplayText(resolvePersonName(reg.ID_Chofer))}
                             </td>
-                            <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums">
+                            <td className="whitespace-nowrap px-4 py-2.5 text-right tabular-nums">
                               {formatLiters(reg.Litros)}
                             </td>
-                            <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+                            <td
+                              className={`whitespace-nowrap px-4 py-2.5 text-right tabular-nums text-[#58595B] dark:text-[#94A3B8] ${
+                                drawerOpen ? 'hidden' : ''
+                              }`}
+                            >
                               {formatCurrencyExactMXN(reg.Precio)}
                             </td>
-                            <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums">
+                            <td className="whitespace-nowrap px-4 py-2.5 text-right font-semibold tabular-nums">
                               {formatCurrencyMXN(metrics.importe, false)}
                             </td>
-                            <td className="whitespace-nowrap px-3 py-2.5 text-right">
+                            <td
+                              className={`whitespace-nowrap px-4 py-2.5 text-right ${
+                                drawerOpen ? 'hidden' : ''
+                              }`}
+                            >
                               {metrics.rendimiento !== null ? (
                                 <span className="inline-flex items-center rounded-full bg-[#EDF4F8] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#003557] dark:bg-[#0F273B] dark:text-[#BAE6FD]">
                                   {formatNumber(metrics.rendimiento, 2)} km/L
@@ -1040,15 +1080,41 @@ export function OperacionPage(): React.JSX.Element {
 
                 {activeTab === 'gastos' ? (
                   <table className="w-full border-collapse text-left text-xs">
-                    <thead className="bg-[#003557] text-[#F1F5F9] dark:bg-[#0F273B]">
+                    <thead className="bg-[#003557] text-white dark:bg-[#0F273B]">
                       <tr>
-                        <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Fecha</th>
-                        <th className="px-3 py-2.5 font-semibold">Unidad</th>
-                        <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Tipo</th>
-                        <th className="px-3 py-2.5 font-semibold">Proveedor</th>
-                        <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Folio</th>
-                        <th className="px-3 py-2.5 font-semibold">Descripción</th>
-                        <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Importe</th>
+                        <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">
+                          Fecha
+                        </th>
+                        <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">
+                          Unidad
+                        </th>
+                        <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">
+                          Tipo
+                        </th>
+                        <th
+                          className={`bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B] ${
+                            drawerOpen ? 'hidden' : ''
+                          }`}
+                        >
+                          Proveedor
+                        </th>
+                        <th
+                          className={`bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B] ${
+                            drawerOpen ? 'hidden' : ''
+                          }`}
+                        >
+                          Folio
+                        </th>
+                        <th
+                          className={`bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B] ${
+                            drawerOpen ? 'hidden' : ''
+                          }`}
+                        >
+                          Descripción
+                        </th>
+                        <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">
+                          Importe
+                        </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[rgba(0,53,87,0.08)] dark:divide-[rgba(255,255,255,0.06)]">
@@ -1063,13 +1129,13 @@ export function OperacionPage(): React.JSX.Element {
                               isActive ? SPLIT_VIEW_ACTIVE_ROW_CLASS : ''
                             }`}
                           >
-                            <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+                            <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-[#58595B] dark:text-[#94A3B8]">
                               {formatShortDate(reg.Fecha)}
                             </td>
-                            <td className="max-w-[130px] truncate px-3 py-2.5 font-medium text-[#26292B] dark:text-[#F1F5F9]">
+                            <td className="max-w-[130px] truncate px-4 py-2.5 font-medium text-[#26292B] dark:text-[#F1F5F9]">
                               {formatUnidadLabel(unidad, reg.ID_Unidad)}
                             </td>
-                            <td className="whitespace-nowrap px-3 py-2.5">
+                            <td className="whitespace-nowrap px-4 py-2.5">
                               <span
                                 className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${getGastoTipoBadgeClass(
                                   reg.Tipo,
@@ -1078,16 +1144,28 @@ export function OperacionPage(): React.JSX.Element {
                                 {reg.Tipo}
                               </span>
                             </td>
-                            <td className="max-w-[135px] truncate px-3 py-2.5 font-medium text-[#26292B] dark:text-[#F1F5F9]">
+                            <td
+                              className={`max-w-[135px] truncate px-4 py-2.5 font-medium text-[#26292B] dark:text-[#F1F5F9] ${
+                                drawerOpen ? 'hidden' : ''
+                              }`}
+                            >
                               {formatDisplayText(reg.Proveedor)}
                             </td>
-                            <td className="whitespace-nowrap px-3 py-2.5 font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD]">
+                            <td
+                              className={`whitespace-nowrap px-4 py-2.5 font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD] ${
+                                drawerOpen ? 'hidden' : ''
+                              }`}
+                            >
                               {formatDisplayText(reg.Folio_Documento)}
                             </td>
-                            <td className="max-w-[130px] truncate px-3 py-2.5 text-[#58595B] dark:text-[#94A3B8]">
+                            <td
+                              className={`max-w-[130px] truncate px-4 py-2.5 text-[#58595B] dark:text-[#94A3B8] ${
+                                drawerOpen ? 'hidden' : ''
+                              }`}
+                            >
                               {formatDisplayText(reg.Descripcion)}
                             </td>
-                            <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums">
+                            <td className="whitespace-nowrap px-4 py-2.5 text-right font-semibold tabular-nums">
                               {formatCurrencyMXN(reg.Importe, false)}
                             </td>
                           </tr>
@@ -1099,15 +1177,41 @@ export function OperacionPage(): React.JSX.Element {
 
                 {activeTab === 'bidones' ? (
                   <table className="w-full border-collapse text-left text-xs">
-                    <thead className="bg-[#003557] text-[#F1F5F9] dark:bg-[#0F273B]">
+                    <thead className="bg-[#003557] text-white dark:bg-[#0F273B]">
                       <tr>
-                        <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Fecha</th>
-                        <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Folio</th>
-                        <th className="px-3 py-2.5 font-semibold">Bidón</th>
-                        <th className="px-3 py-2.5 font-semibold">Encargado</th>
-                        <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Litros</th>
-                        <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Precio</th>
-                        <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Importe</th>
+                        <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">
+                          Fecha
+                        </th>
+                        <th
+                          className={`bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B] ${
+                            drawerOpen ? 'hidden' : ''
+                          }`}
+                        >
+                          Folio
+                        </th>
+                        <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">
+                          Bidón
+                        </th>
+                        <th
+                          className={`bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B] ${
+                            drawerOpen ? 'hidden' : ''
+                          }`}
+                        >
+                          Encargado
+                        </th>
+                        <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">
+                          Litros
+                        </th>
+                        <th
+                          className={`bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B] ${
+                            drawerOpen ? 'hidden' : ''
+                          }`}
+                        >
+                          Precio
+                        </th>
+                        <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">
+                          Importe
+                        </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[rgba(0,53,87,0.08)] dark:divide-[rgba(255,255,255,0.06)]">
@@ -1123,13 +1227,17 @@ export function OperacionPage(): React.JSX.Element {
                               isActive ? SPLIT_VIEW_ACTIVE_ROW_CLASS : ''
                             }`}
                           >
-                            <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+                            <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-[#58595B] dark:text-[#94A3B8]">
                               {formatShortDate(reg.Fecha)}
                             </td>
-                            <td className="whitespace-nowrap px-3 py-2.5 font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD]">
+                            <td
+                              className={`whitespace-nowrap px-4 py-2.5 font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD] ${
+                                drawerOpen ? 'hidden' : ''
+                              }`}
+                            >
                               {formatDisplayText(reg.Folio_Nota)}
                             </td>
-                            <td className="max-w-[165px] px-3 py-2.5">
+                            <td className="max-w-[165px] px-4 py-2.5">
                               <div className="flex flex-wrap items-center gap-1">
                                 <span className="truncate font-medium text-[#26292B] dark:text-[#F1F5F9]">
                                   {bidon ? `${bidon.Codigo} · ${bidon.Nombre}` : reg.ID_Bidon}
@@ -1141,16 +1249,24 @@ export function OperacionPage(): React.JSX.Element {
                                 ) : null}
                               </div>
                             </td>
-                            <td className="max-w-[125px] truncate px-3 py-2.5 text-[#58595B] dark:text-[#94A3B8]">
+                            <td
+                              className={`max-w-[125px] truncate px-4 py-2.5 text-[#58595B] dark:text-[#94A3B8] ${
+                                drawerOpen ? 'hidden' : ''
+                              }`}
+                            >
                               {formatDisplayText(resolvePersonName(reg.ID_Encargado))}
                             </td>
-                            <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums">
+                            <td className="whitespace-nowrap px-4 py-2.5 text-right tabular-nums">
                               {formatLiters(reg.Litros)}
                             </td>
-                            <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+                            <td
+                              className={`whitespace-nowrap px-4 py-2.5 text-right tabular-nums text-[#58595B] dark:text-[#94A3B8] ${
+                                drawerOpen ? 'hidden' : ''
+                              }`}
+                            >
                               {formatCurrencyExactMXN(reg.Precio)}
                             </td>
-                            <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums">
+                            <td className="whitespace-nowrap px-4 py-2.5 text-right font-semibold tabular-nums">
                               {formatCurrencyMXN(importe, false)}
                             </td>
                           </tr>
@@ -1162,15 +1278,41 @@ export function OperacionPage(): React.JSX.Element {
 
                 {activeTab === 'mantenimiento' ? (
                   <table className="w-full border-collapse text-left text-xs">
-                    <thead className="bg-[#003557] text-[#F1F5F9] dark:bg-[#0F273B]">
+                    <thead className="bg-[#003557] text-white dark:bg-[#0F273B]">
                       <tr>
-                        <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Fecha</th>
-                        <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Folio</th>
-                        <th className="px-3 py-2.5 font-semibold">Unidad</th>
-                        <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Tipo</th>
-                        <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">Odómetro</th>
-                        <th className="px-3 py-2.5 font-semibold">Taller</th>
-                        <th className="px-3 py-2.5 font-semibold">Descripción</th>
+                        <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">
+                          Fecha
+                        </th>
+                        <th
+                          className={`bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B] ${
+                            drawerOpen ? 'hidden' : ''
+                          }`}
+                        >
+                          Folio
+                        </th>
+                        <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">
+                          Unidad
+                        </th>
+                        <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">
+                          Tipo
+                        </th>
+                        <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">
+                          Odómetro
+                        </th>
+                        <th
+                          className={`bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B] ${
+                            drawerOpen ? 'hidden' : ''
+                          }`}
+                        >
+                          Taller
+                        </th>
+                        <th
+                          className={`bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B] ${
+                            drawerOpen ? 'hidden' : ''
+                          }`}
+                        >
+                          Descripción
+                        </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[rgba(0,53,87,0.08)] dark:divide-[rgba(255,255,255,0.06)]">
@@ -1185,16 +1327,20 @@ export function OperacionPage(): React.JSX.Element {
                               isActive ? SPLIT_VIEW_ACTIVE_ROW_CLASS : ''
                             }`}
                           >
-                            <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+                            <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-[#58595B] dark:text-[#94A3B8]">
                               {formatShortDate(reg.Fecha)}
                             </td>
-                            <td className="whitespace-nowrap px-3 py-2.5 font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD]">
+                            <td
+                              className={`whitespace-nowrap px-4 py-2.5 font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD] ${
+                                drawerOpen ? 'hidden' : ''
+                              }`}
+                            >
                               {formatDisplayText(reg.Folio)}
                             </td>
-                            <td className="max-w-[140px] truncate px-3 py-2.5 font-medium text-[#26292B] dark:text-[#F1F5F9]">
+                            <td className="max-w-[140px] truncate px-4 py-2.5 font-medium text-[#26292B] dark:text-[#F1F5F9]">
                               {formatUnidadLabel(unidad, reg.ID_Unidad)}
                             </td>
-                            <td className="whitespace-nowrap px-3 py-2.5">
+                            <td className="whitespace-nowrap px-4 py-2.5">
                               <span
                                 className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${getMantenimientoBadgeClass(
                                   reg.Tipo_Mantenimiento,
@@ -1203,13 +1349,21 @@ export function OperacionPage(): React.JSX.Element {
                                 {reg.Tipo_Mantenimiento}
                               </span>
                             </td>
-                            <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums">
+                            <td className="whitespace-nowrap px-4 py-2.5 text-right tabular-nums">
                               {formatKm(reg.Km_Actual)}
                             </td>
-                            <td className="max-w-[125px] truncate px-3 py-2.5 text-[#26292B] dark:text-[#F1F5F9]">
+                            <td
+                              className={`max-w-[125px] truncate px-4 py-2.5 text-[#26292B] dark:text-[#F1F5F9] ${
+                                drawerOpen ? 'hidden' : ''
+                              }`}
+                            >
                               {formatDisplayText(reg.Taller)}
                             </td>
-                            <td className="max-w-[140px] truncate px-3 py-2.5 text-[#58595B] dark:text-[#94A3B8]">
+                            <td
+                              className={`max-w-[140px] truncate px-4 py-2.5 text-[#58595B] dark:text-[#94A3B8] ${
+                                drawerOpen ? 'hidden' : ''
+                              }`}
+                            >
                               {formatDisplayText(reg.Descripcion)}
                             </td>
                           </tr>
@@ -1227,6 +1381,7 @@ export function OperacionPage(): React.JSX.Element {
         {activeTab === 'combustible' && activeCombustible ? (
           <SplitViewDrawer
             open={drawerOpen}
+            onClose={() => setSelectedId(null)}
             title={`Carga ${activeCombustible.Folio_Nota}`}
             subtitle={`${formatShortDate(activeCombustible.Fecha)} · ${formatUnidadLabel(
               unitById.get(activeCombustible.ID_Unidad),
@@ -1346,6 +1501,7 @@ export function OperacionPage(): React.JSX.Element {
         {activeTab === 'gastos' && activeGasto ? (
           <SplitViewDrawer
             open={drawerOpen}
+            onClose={() => setSelectedId(null)}
             title={`${activeGasto.Tipo} · ${activeGasto.Proveedor}`}
             subtitle={`${formatShortDate(activeGasto.Fecha)} · ${formatUnidadLabel(
               unitById.get(activeGasto.ID_Unidad),
@@ -1450,6 +1606,7 @@ export function OperacionPage(): React.JSX.Element {
         {activeTab === 'bidones' && activeBidon ? (
           <SplitViewDrawer
             open={drawerOpen}
+            onClose={() => setSelectedId(null)}
             title={`Recarga ${activeBidon.Folio_Nota}`}
             subtitle={`${formatShortDate(activeBidon.Fecha)} · ${
               bidonById.get(activeBidon.ID_Bidon)?.Nombre ?? activeBidon.ID_Bidon
@@ -1545,6 +1702,7 @@ export function OperacionPage(): React.JSX.Element {
         {activeTab === 'mantenimiento' && activeMantenimiento ? (
           <SplitViewDrawer
             open={drawerOpen}
+            onClose={() => setSelectedId(null)}
             title={`Servicio ${activeMantenimiento.Folio}`}
             subtitle={`${formatShortDate(activeMantenimiento.Fecha)} · ${formatUnidadLabel(
               unitById.get(activeMantenimiento.ID_Unidad),

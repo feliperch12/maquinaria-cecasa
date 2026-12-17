@@ -76,8 +76,8 @@ export function AccessGate({
   onLogin,
   onRetryLoad,
   onDemoLogin,
-  showDevDemo = true,
-  emailPlaceholder = 'usuario@equipocecasa.com',
+  showDevDemo = false,
+  emailPlaceholder = 'usuario@cecasa.com.mx',
   footerText = 'Proyecto CECASA e Impulsora',
   isAuthenticated = false,
   children,
@@ -112,10 +112,7 @@ export function AccessGate({
       return;
     }
     if (!activeUsers.some((u) => u.ID_USUARIO === selectedUserId)) {
-      const preferred =
-        activeUsers.find((u) => u.EMAIL.toLowerCase() === 'frivera@equipocecasa.com') ??
-        activeUsers[0];
-      setSelectedUserId(preferred.ID_USUARIO);
+      setSelectedUserId(activeUsers[0].ID_USUARIO);
     }
   }, [activeUsers, selectedUserId]);
 
@@ -125,7 +122,7 @@ export function AccessGate({
 
   const isFetchingCatalog = loading && activeUsers.length === 0;
   const isCatalogUnavailable = !loading && activeUsers.length === 0;
-  const canShowQuickUnlock = showDevDemo && Boolean(onDemoLogin);
+  const canShowDevDemo = import.meta.env.DEV && showDevDemo && Boolean(onDemoLogin);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
@@ -307,7 +304,7 @@ export function AccessGate({
                       setErrorMsg('');
                     }}
                     required
-                    className="h-10 w-full rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] px-3 text-sm text-[#26292B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:focus-visible:ring-[#1E7A9E]"
+                    className="h-10 w-full rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] px-3 text-sm text-[#26292B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#0B0F19] dark:text-[#F1F5F9] dark:focus-visible:ring-[#1E7A9E]"
                   >
                     {activeUsers.map((user) => (
                       <option key={user.ID_USUARIO} value={user.ID_USUARIO}>
@@ -335,7 +332,7 @@ export function AccessGate({
                     }}
                     placeholder={emailPlaceholder}
                     required
-                    className="h-10 w-full rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] px-3 text-sm text-[#26292B] placeholder:text-[#58595B]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:placeholder:text-[#94A3B8]/60 dark:focus-visible:ring-[#1E7A9E]"
+                    className="h-10 w-full rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] px-3 text-sm text-[#26292B] placeholder:text-[#58595B]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#0B0F19] dark:text-[#F1F5F9] dark:placeholder:text-[#94A3B8]/60 dark:focus-visible:ring-[#1E7A9E]"
                   />
                 </div>
               )}
@@ -363,15 +360,15 @@ export function AccessGate({
                       setPinInput(event.target.value.replace(/\D/g, '').slice(0, 6));
                       setErrorMsg('');
                     }}
-                    placeholder="Ingresa tu PIN (demo: 1234)"
+                    placeholder="Ingresa tu PIN"
                     required
-                    className="h-10 w-full rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] pr-10 pl-9 text-sm tabular-nums tracking-[0.2em] text-[#26292B] placeholder:tracking-normal placeholder:text-[#58595B]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:placeholder:text-[#94A3B8]/60 dark:focus-visible:ring-[#1E7A9E]"
+                    className="h-10 w-full rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] pr-10 pl-9 text-sm tabular-nums tracking-[0.2em] text-[#26292B] placeholder:tracking-normal placeholder:text-[#58595B]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#0B0F19] dark:text-[#F1F5F9] dark:placeholder:text-[#94A3B8]/60 dark:focus-visible:ring-[#1E7A9E]"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPin((prev) => !prev)}
                     aria-label={showPin ? 'Ocultar PIN' : 'Ver PIN'}
-                    className="absolute top-1/2 right-1.5 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-[4px] text-[#58595B] transition-colors hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:text-[#94A3B8] dark:hover:bg-[#121826] dark:focus-visible:ring-[#1E7A9E]"
+                    className="absolute top-1/2 right-1.5 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-[4px] text-[#58595B] transition-colors hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:text-[#94A3B8] dark:hover:bg-[#192234] dark:focus-visible:ring-[#1E7A9E]"
                   >
                     {showPin ? (
                       <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -411,13 +408,13 @@ export function AccessGate({
                 <span>{submitting ? 'Ingresando…' : 'Ingresar al sistema'}</span>
               </button>
 
-              {canShowQuickUnlock && onDemoLogin ? (
+              {canShowDevDemo && onDemoLogin ? (
                 <button
                   type="button"
                   onClick={onDemoLogin}
-                  className="inline-flex h-10 w-full items-center justify-center rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#EDF4F8] px-3 text-xs font-semibold text-[#003557] transition-colors hover:border-[#176180] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:focus-visible:ring-[#1E7A9E]"
+                  className="inline-flex h-9 w-full items-center justify-center rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#EDF4F8] px-3 text-xs font-semibold text-[#003557] transition-colors hover:border-[#176180] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:focus-visible:ring-[#1E7A9E]"
                 >
-                  Desbloqueo rápido local (Ing. Felipe Rivera)
+                  Acceso rápido de desarrollo
                 </button>
               ) : null}
             </form>

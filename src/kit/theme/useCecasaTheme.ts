@@ -7,7 +7,10 @@ export const CECASA_DARK_THEME_COLOR = '#0B0F19';
 
 export type ThemeMode = 'light' | 'dark';
 
-export const CECASA_ANTI_FOUC_SCRIPT = `(function(){try{var p=new URLSearchParams(window.location.search);var q=p.get('theme');var m=(q==='dark'||q==='light')?q:localStorage.getItem('cecasa_theme');if(q==='dark'||q==='light'){localStorage.setItem('cecasa_theme',q);p.delete('theme');var s=p.toString();history.replaceState(null,'',window.location.pathname+(s?'?'+s:'')+window.location.hash);}var d=m!=='light';var r=document.documentElement;if(d){r.classList.add('dark');}else{r.classList.remove('dark');}r.style.colorScheme=d?'dark':'light';var meta=document.querySelector('meta[name="theme-color"]');if(meta){meta.setAttribute('content',d?'#0B0F19':'#003557');}}catch(e){}})();`;
+/**
+ * Snippet inline anti-FOUC recomendado para el <head> de index.html en todas las apps CECASA.
+ */
+export const CECASA_ANTI_FOUC_SCRIPT = `(function(){try{var p=new URLSearchParams(window.location.search);var q=p.get('theme');var m=(q==='dark'||q==='light')?q:localStorage.getItem('cecasa_theme');if(q==='dark'||q==='light'){localStorage.setItem('cecasa_theme',q);p.delete('theme');var s=p.toString();history.replaceState(null,'',window.location.pathname+(s?'?'+s:'')+window.location.hash);}var d=m==='dark';var r=document.documentElement;if(d){r.classList.add('dark');}else{r.classList.remove('dark');}r.style.colorScheme=d?'dark':'light';var meta=document.querySelector('meta[name="theme-color"]');if(meta){meta.setAttribute('content',d?'#0B0F19':'#003557');}}catch(e){}})();`;
 
 export function isThemeMode(value: string | null): value is ThemeMode {
   return value === 'light' || value === 'dark';
@@ -15,7 +18,7 @@ export function isThemeMode(value: string | null): value is ThemeMode {
 
 export function resolveInitialTheme(): ThemeMode {
   if (typeof window === 'undefined') {
-    return 'dark';
+    return 'light';
   }
 
   try {
@@ -49,7 +52,7 @@ export function resolveInitialTheme(): ThemeMode {
     // Ignorar restricciones de lectura en almacenamiento local.
   }
 
-  return 'dark';
+  return 'light';
 }
 
 export function applyThemeToDocument(mode: ThemeMode): void {
@@ -75,22 +78,22 @@ export function applyThemeToDocument(mode: ThemeMode): void {
 }
 
 export function detectActiveTheme(): ThemeMode {
-  if (typeof document !== 'undefined') {
-    return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+  if (typeof document !== 'undefined' && document.documentElement.classList.contains('dark')) {
+    return 'dark';
   }
 
   if (typeof window !== 'undefined') {
     try {
       const stored = window.localStorage.getItem(CECASA_THEME_STORAGE_KEY);
-      if (isThemeMode(stored)) {
-        return stored;
+      if (stored === 'dark') {
+        return 'dark';
       }
     } catch {
       // Ignorar restricciones de lectura en almacenamiento local.
     }
   }
 
-  return 'dark';
+  return 'light';
 }
 
 export function buildAppUrlWithTheme(targetUrl: string, theme?: ThemeMode): string {
@@ -130,30 +133,13 @@ export function useCecasaTheme(): UseCecasaThemeResult {
     }
   }, [theme]);
 
-  const persistAndApply = useCallback((next: ThemeMode) => {
-    applyThemeToDocument(next);
-    try {
-      window.localStorage.setItem(CECASA_THEME_STORAGE_KEY, next);
-    } catch {
-      // Ignorar restricciones de escritura en almacenamiento local.
-    }
+  const setTheme = useCallback((mode: ThemeMode) => {
+    setThemeState(mode);
   }, []);
 
-  const setTheme = useCallback(
-    (mode: ThemeMode) => {
-      persistAndApply(mode);
-      setThemeState(mode);
-    },
-    [persistAndApply],
-  );
-
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => {
-      const next = prev === 'dark' ? 'light' : 'dark';
-      persistAndApply(next);
-      return next;
-    });
-  }, [persistAndApply]);
+    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
 
   return {
     theme,

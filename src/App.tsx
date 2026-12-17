@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import { AccessGate } from './components/auth/AccessGate';
+import { AccessGate } from './kit';
 import { AppShell } from './components/layout/AppShell';
 import { ToastContainer } from './components/ui/ToastContainer';
 import { AppProvider, useAppContext } from './context/AppContext';

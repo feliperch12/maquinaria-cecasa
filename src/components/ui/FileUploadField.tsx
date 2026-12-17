@@ -134,7 +134,7 @@ export function FileUploadField({
           <AttachmentBadge value={value} urlLabel="Abrir archivo guardado" />
           {parsed.kind === 'appsheet' ? (
             <span className="text-[10px] text-[#58595B] dark:text-[#94A3B8]">
-              Ruta legacy de AppSheet conservada (sube un archivo para reemplazarla)
+              Adjunto histórico conservado (sube un archivo para reemplazarlo)
             </span>
           ) : null}
         </div>

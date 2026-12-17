@@ -24,7 +24,7 @@ import { EmptyState } from '../components/ui/EmptyState';
 import {
   MultiSelectFilter,
   type MultiSelectOption,
-} from '../components/ui/MultiSelectFilter';
+} from '../kit';
 import {
   SPLIT_VIEW_ACTIVE_ROW_CLASS,
   SplitViewDrawer,
@@ -141,9 +141,7 @@ export function FlotillaPage(): React.JSX.Element {
     UnidadStatusFilter[]
   >([]);
 
-  const [selectedId, setSelectedId] = useState<string>(
-    () => filteredUnidades[0]?.ID_Unidad ?? '',
-  );
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<DrawerTab>('resumen');
   const [techAccordionOpen, setTechAccordionOpen] = useState<boolean>(false);
 
@@ -277,11 +275,12 @@ export function FlotillaPage(): React.JSX.Element {
 
   const selectedUnit = useMemo(
     () =>
-      visibleUnidades.find((u) => u.ID_Unidad === selectedId) ??
-      visibleUnidades[0] ??
-      null,
+      selectedId
+        ? visibleUnidades.find((u) => u.ID_Unidad === selectedId) ?? null
+        : null,
     [visibleUnidades, selectedId],
   );
+  const isSplitOpen = Boolean(selectedUnit);
 
   const selectedSeguro = selectedUnit
     ? seguroByUnitId.get(selectedUnit.ID_Unidad)
@@ -568,7 +567,7 @@ export function FlotillaPage(): React.JSX.Element {
       </div>
 
       {/* Split-View Master / Detail */}
-      <div className="flex flex-col gap-5 xl:flex-row xl:items-start">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
         {/* Left: Master Table */}
         <div className="min-w-0 flex-1 overflow-hidden rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]">
           {visibleUnidades.length === 0 ? (
@@ -591,21 +590,45 @@ export function FlotillaPage(): React.JSX.Element {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-xs">
-                <thead className="bg-[#003557] text-[#F1F5F9] dark:bg-[#0F273B]">
+                <thead className="bg-[#003557] text-white dark:bg-[#0F273B]">
                   <tr>
-                    <th className="px-3 py-2.5 font-semibold">Unidad</th>
-                    <th className="px-3 py-2.5 font-semibold">
+                    <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">
+                      Unidad
+                    </th>
+                    <th
+                      className={`bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B] ${
+                        isSplitOpen ? 'hidden' : ''
+                      }`}
+                    >
                       Tipo / Razón
                     </th>
-                    <th className="px-3 py-2.5 font-semibold">Área / Chofer</th>
-                    <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">
+                    <th
+                      className={`bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B] ${
+                        isSplitOpen ? 'hidden' : ''
+                      }`}
+                    >
+                      Área / Chofer
+                    </th>
+                    <th
+                      className={`bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B] ${
+                        isSplitOpen ? 'hidden' : ''
+                      }`}
+                    >
                       Odómetro
                     </th>
-                    <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Póliza</th>
-                    <th className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">
+                    <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">
+                      Póliza
+                    </th>
+                    <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">
                       Gasto Período
                     </th>
-                    <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Estatus</th>
+                    <th
+                      className={`bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B] ${
+                        isSplitOpen ? 'hidden' : ''
+                      }`}
+                    >
+                      Estatus
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[rgba(0,53,87,0.08)] dark:divide-[rgba(255,255,255,0.06)]">
@@ -629,9 +652,9 @@ export function FlotillaPage(): React.JSX.Element {
                           isActive ? SPLIT_VIEW_ACTIVE_ROW_CLASS : ''
                         }`}
                       >
-                        <td className="px-3 py-2.5">
+                        <td className="px-4 py-2.5">
                           <div className="flex max-w-[155px] flex-col">
-                            <span className="font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD]">
+                            <span className="truncate font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD]">
                               {unidad.Codigo}
                             </span>
                             <span className="truncate font-medium text-[#26292B] dark:text-[#F1F5F9]">
@@ -643,7 +666,11 @@ export function FlotillaPage(): React.JSX.Element {
                           </div>
                         </td>
 
-                        <td className="px-3 py-2.5 whitespace-nowrap">
+                        <td
+                          className={`px-4 py-2.5 whitespace-nowrap ${
+                            isSplitOpen ? 'hidden' : ''
+                          }`}
+                        >
                           <div className="flex flex-col">
                             <span className="font-medium text-[#26292B] dark:text-[#F1F5F9]">
                               {unidad.Tipo_Unidad}
@@ -654,7 +681,7 @@ export function FlotillaPage(): React.JSX.Element {
                           </div>
                         </td>
 
-                        <td className="px-3 py-2.5">
+                        <td className={`px-4 py-2.5 ${isSplitOpen ? 'hidden' : ''}`}>
                           <div className="flex max-w-[130px] flex-col">
                             <span className="truncate font-medium text-[#26292B] dark:text-[#F1F5F9]">
                               {formatDisplayText(unidad.Area)}
@@ -665,11 +692,15 @@ export function FlotillaPage(): React.JSX.Element {
                           </div>
                         </td>
 
-                        <td className="px-3 py-2.5 text-right font-medium whitespace-nowrap tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
+                        <td
+                          className={`px-4 py-2.5 text-right font-medium whitespace-nowrap tabular-nums text-[#26292B] dark:text-[#F1F5F9] ${
+                            isSplitOpen ? 'hidden' : ''
+                          }`}
+                        >
                           {formatKm(unidad.Km_Actual)}
                         </td>
 
-                        <td className="px-3 py-2.5 whitespace-nowrap">
+                        <td className="px-4 py-2.5 whitespace-nowrap">
                           <div className="flex flex-col items-start gap-1">
                             <span
                               className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${getPolizaBadgeClass(polizaInfo.status)}`}
@@ -684,11 +715,15 @@ export function FlotillaPage(): React.JSX.Element {
                           </div>
                         </td>
 
-                        <td className="px-3 py-2.5 text-right font-semibold whitespace-nowrap tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
+                        <td className="px-4 py-2.5 text-right font-semibold whitespace-nowrap tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
                           {formatCurrencyMXN(gastoPeriodo, false)}
                         </td>
 
-                        <td className="px-3 py-2.5 whitespace-nowrap">
+                        <td
+                          className={`px-4 py-2.5 whitespace-nowrap ${
+                            isSplitOpen ? 'hidden' : ''
+                          }`}
+                        >
                           <span
                             className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                               unidad.Activo
@@ -711,6 +746,7 @@ export function FlotillaPage(): React.JSX.Element {
         {/* Right: SplitViewDrawer */}
         <SplitViewDrawer
           open={Boolean(selectedUnit)}
+          onClose={() => setSelectedId(null)}
           title={
             selectedUnit
               ? `${selectedUnit.Codigo} · ${selectedUnit.Modelo}`

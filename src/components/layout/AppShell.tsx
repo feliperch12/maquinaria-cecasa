@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import {
   BarChart3,
   FileText,
@@ -11,25 +11,60 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
+  RefreshCw,
   Settings,
   Sun,
   Truck,
 } from 'lucide-react';
-import { TIME_HORIZONS, TIPOS_UNIDAD, type RolePermissions } from '../../constants/catalogs';
-import { useAppContext } from '../../context/AppContext';
-import type { TipoUnidad } from '../../types';
-import { ChangePinModal } from '../auth/ChangePinModal';
-import { QuickActionModal } from '../modals';
-import { MultiSelectFilter, type MultiSelectOption } from '../ui/MultiSelectFilter';
-import { SearchInput } from '../ui/SearchInput';
-import { AppSwitcher } from './AppSwitcher';
-import { ConnectionStatusDot } from './ConnectionStatusDot';
-import { ReadOnlyBanner } from './ReadOnlyBanner';
-import { RolePreviewBanner } from './RolePreviewBanner';
 import {
+  getRolePermissions,
+  TIME_HORIZONS,
+  TIPOS_UNIDAD,
+  type RolePermissions,
+} from '../../constants/catalogs';
+import { useAppContext } from '../../context/AppContext';
+import {
+  AppSwitcher,
+  ChangePinModal,
+  ConnectionStatusDot,
   formatRoleLabel,
+  MultiSelectFilter,
+  ReadOnlyBanner,
+  RolePreviewBanner,
+  SearchInput,
   UserImpersonationSelect,
-} from './UserImpersonationSelect';
+  type ConnectionStatusMode,
+  type MultiSelectOption,
+} from '../../kit';
+import type { TipoUnidad } from '../../types';
+import { QuickActionModal } from '../modals';
+
+const SIDEBAR_COLLAPSED_STORAGE_KEY = 'cecasa_sidebar_collapsed';
+
+function readInitialSidebarCollapsed(): boolean {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  try {
+    return window.localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function getInitials(fullName: string): string {
+  const parts = fullName
+    .trim()
+    .split(/\s+/)
+    .filter((part) => part.length > 0);
+  if (parts.length === 0) {
+    return 'EC';
+  }
+  if (parts.length === 1) {
+    return parts[0].slice(0, 2).toUpperCase();
+  }
+  return `${parts[0][0] ?? ''}${parts[parts.length - 1][0] ?? ''}`.toUpperCase();
+}
 
 interface NavItem {
   to: string;
@@ -87,35 +122,65 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
     setQuickActionOpen,
   } = useAppContext();
 
-  const [collapsed, setCollapsed] = useState<boolean>(false);
+  const { pathname } = useLocation();
+  const [collapsed, setCollapsed] = useState<boolean>(readInitialSidebarCollapsed);
   const [pinModalOpen, setPinModalOpen] = useState<boolean>(false);
+
+  const handleSetCollapsed = (next: boolean): void => {
+    setCollapsed(next);
+    try {
+      window.localStorage.setItem(SIDEBAR_COLLAPSED_STORAGE_KEY, String(next));
+    } catch {
+      // Ignorar restricciones de almacenamiento local.
+    }
+  };
 
   const visibleNavItems = useMemo(
     () => NAV_ITEMS.filter((item) => item.isVisible(permissions)),
     [permissions],
   );
 
-  const connectionMode = isSheetsMode
+  const showGlobalFilters =
+    pathname === '/' ||
+    pathname === '/flotilla' ||
+    pathname === '/tco' ||
+    pathname === '/operacion';
+
+  const connectionMode: ConnectionStatusMode = isSheetsMode
     ? sheetsReadOnly
-      ? 'sheets-readonly'
+      ? 'readonly'
       : 'online'
     : readOnly
       ? 'readonly'
       : 'local';
 
+  const impersonationAuthUser = useMemo(() => {
+    if (!authenticatedUser) {
+      return null;
+    }
+    return getRolePermissions(authenticatedUser.ROL).canImpersonate
+      ? { ...authenticatedUser, ROL: 'ADMIN' }
+      : authenticatedUser;
+  }, [authenticatedUser]);
+
+  const userInitials = useMemo(
+    () => getInitials(effectiveUser?.NOMBRE_COMPLETO ?? ''),
+    [effectiveUser?.NOMBRE_COMPLETO],
+  );
+
   return (
     <div className="flex min-h-screen overflow-x-hidden bg-[#F6F9FB] text-[#26292B] dark:bg-[#0B0F19] dark:text-[#F1F5F9]">
-      {/* SIDEBAR FIJA */}
+      {/* SIDEBAR FIJA (240px / 72px) */}
       <aside
         aria-label="Barra lateral de navegación"
         className={`sticky top-0 flex h-screen shrink-0 flex-col justify-between border-r border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] transition-[width] duration-150 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826] ${
-          collapsed ? 'w-[72px]' : 'w-64'
+          collapsed ? 'w-[72px]' : 'w-60'
         }`}
       >
         <div className="flex min-h-0 flex-col">
-          {/* Marca */}
+          {/* Marca (h-[68px]) */}
           <div
-            className={`flex h-16 items-center border-b border-[rgba(0,53,87,0.12)] px-3.5 dark:border-[rgba(255,255,255,0.08)] ${
+            className={`flex h-[68px] items-center border-b border-[rgba(0,53,87,0.12)] px-3.5 dark:border-[rgba(255,255,255,0.08)] ${
               collapsed ? 'justify-center' : 'justify-between gap-2'
             }`}
           >
@@ -134,17 +199,17 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
                     className="h-7 w-7 shrink-0 object-contain"
                   />
                   <div className="min-w-0">
-                    <p className="whitespace-nowrap text-[13px] font-semibold leading-tight text-[#003557] dark:text-[#F1F5F9]">
+                    <p className="truncate text-[13px] font-semibold leading-tight text-[#003557] dark:text-[#F1F5F9]">
                       Maquinaria CECASA
                     </p>
-                    <p className="whitespace-nowrap text-[9.5px] font-semibold uppercase tracking-[0.04em] text-[#58595B] dark:text-[#94A3B8]">
+                    <p className="truncate text-[9.5px] font-semibold uppercase tracking-[0.04em] text-[#58595B] dark:text-[#94A3B8]">
                       FLOTILLA Y MANTENIMIENTO
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setCollapsed(true)}
+                  onClick={() => handleSetCollapsed(true)}
                   aria-label="Colapsar barra lateral"
                   title="Colapsar barra lateral"
                   className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] text-[#58595B] transition-colors hover:bg-[#EDF4F8] hover:text-[#003557] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:text-[#94A3B8] dark:hover:bg-[#192234] dark:hover:text-[#F1F5F9] dark:focus-visible:ring-[#1E7A9E]"
@@ -169,7 +234,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
             {collapsed ? (
               <button
                 type="button"
-                onClick={() => setCollapsed(false)}
+                onClick={() => handleSetCollapsed(false)}
                 aria-label="Expandir barra lateral"
                 title="Expandir barra lateral"
                 className="inline-flex h-9 w-10 items-center justify-center rounded-lg border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] text-[#003557] transition-colors hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#0B0F19] dark:focus-visible:ring-[#1E7A9E]"
@@ -179,7 +244,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
             ) : null}
           </div>
 
-          {/* Navegación principal (5 rutas) */}
+          {/* Navegación principal */}
           <nav
             aria-label="Navegación principal"
             className="flex flex-col gap-1 px-3 py-3"
@@ -202,7 +267,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
                     }`
                   }
                 >
-                  <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
                   {!collapsed ? <span className="truncate">{item.label}</span> : null}
                 </NavLink>
               );
@@ -210,105 +275,64 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
           </nav>
         </div>
 
-        {/* Pie fijo Sidebar */}
-        <div className="flex flex-col gap-3 border-t border-[rgba(0,53,87,0.12)] p-3 dark:border-[rgba(255,255,255,0.08)]">
+        {/* Pie fijo Sidebar (una sola tarjeta contenedora) */}
+        <div className="border-t border-[rgba(0,53,87,0.12)] p-3 dark:border-[rgba(255,255,255,0.08)]">
           {!collapsed ? (
-            <>
-              <ConnectionStatusDot
-                mode={connectionMode}
-                showSyncButton={isSheetsMode}
-                isSyncing={isSyncing}
-                onSync={() => void syncNow()}
-                className="w-full"
-              />
-
+            <div className="flex flex-col gap-2.5 rounded-lg border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] p-3 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234]">
               {effectiveUser ? (
-                <div className="px-1">
-                  <p className="truncate text-xs font-semibold text-[#26292B] dark:text-[#F1F5F9]">
-                    {effectiveUser.NOMBRE_COMPLETO}
-                  </p>
-                  <p className="truncate text-[11px] text-[#58595B] dark:text-[#94A3B8]">
-                    {formatRoleLabel(effectiveUser.ROL)}
-                  </p>
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#176180] text-xs font-bold text-white"
+                  >
+                    {userInitials}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-semibold text-[#26292B] dark:text-[#F1F5F9]">
+                      {effectiveUser.NOMBRE_COMPLETO}
+                    </p>
+                    <p className="truncate text-[11px] text-[#58595B] dark:text-[#94A3B8]">
+                      {formatRoleLabel(effectiveUser.ROL)}
+                    </p>
+                  </div>
                 </div>
               ) : null}
 
-              <UserImpersonationSelect
-                authenticatedUser={authenticatedUser}
-                users={data.usuarios}
-                impersonatedUserId={impersonatedUserId}
-                onSelectUser={setImpersonatedUserId}
-              />
-
-              <div className="grid grid-cols-2 gap-1.5">
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  className="inline-flex h-8 items-center justify-center gap-1.5 rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#EDF4F8] px-2 text-xs font-medium text-[#26292B] transition-colors hover:border-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:border-[#1E7A9E]"
-                >
-                  {isDark ? (
-                    <>
-                      <Sun className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Claro</span>
-                    </>
-                  ) : (
-                    <>
-                      <Moon className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Oscuro</span>
-                    </>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPinModalOpen(true)}
-                  className="inline-flex h-8 items-center justify-center gap-1.5 rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#EDF4F8] px-2 text-xs font-medium text-[#26292B] transition-colors hover:border-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:border-[#1E7A9E]"
-                >
-                  <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Cambiar PIN</span>
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={logout}
-                className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-transparent px-2 text-xs font-medium text-[#58595B] transition-colors hover:border-[#C62828]/40 hover:text-[#C62828] dark:border-[rgba(255,255,255,0.08)] dark:text-[#94A3B8] dark:hover:text-[#FCA5A5]"
-              >
-                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Cerrar sesión</span>
-              </button>
-            </>
-          ) : (
-            <div className="flex flex-col items-center gap-2">
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={isDark ? 'Activar modo claro' : 'Activar modo oscuro'}
-                title={isDark ? 'Activar modo claro' : 'Activar modo oscuro'}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#EDF4F8] text-[#26292B] transition-colors hover:border-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9]"
-              >
-                {isDark ? (
-                  <Sun className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <Moon className="h-4 w-4" aria-hidden="true" />
-                )}
-              </button>
               <button
                 type="button"
                 onClick={() => setPinModalOpen(true)}
-                aria-label="Cambiar PIN"
-                title="Cambiar PIN"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#EDF4F8] text-[#26292B] transition-colors hover:border-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9]"
+                className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-2.5 text-xs font-semibold text-[#26292B] transition-colors hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826] dark:text-[#F1F5F9] dark:hover:bg-[#0B0F19] dark:focus-visible:ring-[#1E7A9E]"
               >
-                <KeyRound className="h-4 w-4" aria-hidden="true" />
+                <KeyRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Cambiar mi PIN</span>
               </button>
+
+              <UserImpersonationSelect
+                authenticatedUser={impersonationAuthUser}
+                users={data.usuarios}
+                impersonatedUserId={impersonatedUserId}
+                onSelectUser={setImpersonatedUserId}
+                label="Vista previa"
+              />
+            </div>
+          ) : (
+            <div className="flex flex-col items-center gap-2">
+              {effectiveUser ? (
+                <span
+                  title={`${effectiveUser.NOMBRE_COMPLETO} · ${formatRoleLabel(effectiveUser.ROL)}`}
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-[#176180] text-xs font-bold text-white"
+                >
+                  {userInitials}
+                </span>
+              ) : null}
               <button
                 type="button"
-                onClick={logout}
-                aria-label="Cerrar sesión"
-                title="Cerrar sesión"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[rgba(0,53,87,0.12)] text-[#58595B] transition-colors hover:text-[#C62828] dark:border-[rgba(255,255,255,0.08)] dark:text-[#94A3B8] dark:hover:text-[#FCA5A5]"
+                onClick={() => setPinModalOpen(true)}
+                aria-label="Cambiar mi PIN"
+                title="Cambiar mi PIN"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] text-[#26292B] transition-colors hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826] dark:focus-visible:ring-[#1E7A9E]"
               >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
+                <KeyRound className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           )}
@@ -317,66 +341,112 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
 
       {/* CONTENEDOR PRINCIPAL */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* TOPBAR FIJA (64px) */}
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-6 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
+        {/* TOPBAR FIJA (h-[68px]) */}
+        <header className="sticky top-0 z-30 flex h-[68px] shrink-0 items-center justify-between gap-2.5 border-b border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-4 lg:px-6 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <SearchInput
               value={globalSearch}
               onChange={setGlobalSearch}
               placeholder="Buscar unidad, folio o chofer..."
               ariaLabel="Buscador global"
               enableShortcut
-              className="max-w-xs"
+              className="max-w-[230px] flex-1 md:min-w-[180px]"
             />
 
-            {/* Horizonte temporal segmentado */}
-            <div
-              role="group"
-              aria-label="Horizonte temporal"
-              className="inline-flex shrink-0 items-center rounded-lg border border-[rgba(0,53,87,0.12)] bg-[#EDF4F8] p-0.5 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234]"
-            >
-              {TIME_HORIZONS.map((h) => {
-                const active = horizon === h;
-                return (
-                  <button
-                    key={h}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setHorizon(h)}
-                    className={`rounded-[4px] px-2.5 py-1 text-xs font-medium tabular-nums transition-colors ${
-                      active
-                        ? 'bg-[#003557] text-white dark:bg-[#1E7A9E] dark:text-white'
-                        : 'text-[#58595B] hover:text-[#26292B] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
-                    }`}
-                  >
-                    {h}
-                  </button>
-                );
-              })}
-            </div>
+            {showGlobalFilters ? (
+              <>
+                {/* Horizonte temporal segmentado */}
+                <div
+                  role="group"
+                  aria-label="Horizonte temporal"
+                  className="inline-flex shrink-0 items-center rounded-lg border border-[rgba(0,53,87,0.12)] bg-[#EDF4F8] p-0.5 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234]"
+                >
+                  {TIME_HORIZONS.map((h) => {
+                    const active = horizon === h;
+                    return (
+                      <button
+                        key={h}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setHorizon(h)}
+                        className={`rounded-[4px] px-2 py-1 text-xs font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:focus-visible:ring-[#1E7A9E] ${
+                          active
+                            ? 'bg-[#003557] text-white dark:bg-[#1E7A9E] dark:text-white'
+                            : 'text-[#58595B] hover:text-[#26292B] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
+                        }`}
+                      >
+                        {h}
+                      </button>
+                    );
+                  })}
+                </div>
 
-            {/* Filtro Tipo de Unidad */}
-            <MultiSelectFilter
-              label="Tipo de Unidad"
-              options={TIPO_UNIDAD_OPTIONS}
-              selected={selectedTiposUnidad}
-              onChange={setSelectedTiposUnidad}
-              searchPlaceholder="Filtrar tipo..."
-              className="w-52 shrink-0"
-            />
+                {/* Filtro Tipo de Unidad */}
+                <MultiSelectFilter
+                  label="Tipo de Unidad"
+                  options={TIPO_UNIDAD_OPTIONS}
+                  selected={selectedTiposUnidad}
+                  onChange={setSelectedTiposUnidad}
+                  searchPlaceholder="Filtrar tipo..."
+                  className="shrink-0"
+                />
+              </>
+            ) : null}
           </div>
 
-          {/* CTA Primario Topbar (oculto para Consulta) */}
-          {!readOnly ? (
+          <div className="flex shrink-0 items-center gap-2">
+            <ConnectionStatusDot mode={connectionMode} />
+
             <button
               type="button"
-              onClick={() => setQuickActionOpen(true)}
-              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-[4px] bg-[#003557] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#176180] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:bg-[#1E7A9E] dark:hover:bg-[#176180] dark:focus-visible:ring-[#1E7A9E]"
+              onClick={() => void syncNow()}
+              disabled={isSyncing}
+              aria-label="Sincronizar información"
+              title="Sincronizar información"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] text-[#003557] transition-colors hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] disabled:opacity-60 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826] dark:focus-visible:ring-[#1E7A9E]"
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              <span>Registrar movimiento</span>
+              <RefreshCw
+                className={`h-4 w-4 ${isSyncing ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
             </button>
-          ) : null}
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Activar modo claro' : 'Activar modo oscuro'}
+              title={isDark ? 'Activar modo claro' : 'Activar modo oscuro'}
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] transition-colors hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:hover:bg-[#121826] dark:focus-visible:ring-[#1E7A9E]"
+            >
+              {isDark ? (
+                <Sun className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4 text-[#003557]" aria-hidden="true" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={logout}
+              aria-label="Cerrar sesión"
+              title="Cerrar sesión"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] text-[#58595B] transition-colors hover:border-[#C62828]/40 hover:bg-[#C62828]/10 hover:text-[#C62828] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C62828] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#94A3B8] dark:hover:border-[#C62828]/50 dark:hover:bg-[#C62828]/20 dark:hover:text-[#FCA5A5]"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            {/* CTA Primario Topbar (oculto para Consulta) */}
+            {!readOnly ? (
+              <button
+                type="button"
+                onClick={() => setQuickActionOpen(true)}
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[4px] bg-[#003557] px-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#176180] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:bg-[#1E7A9E] dark:hover:bg-[#176180] dark:focus-visible:ring-[#1E7A9E]"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                <span>Registrar</span>
+              </button>
+            ) : null}
+          </div>
         </header>
 
         <RolePreviewBanner
@@ -387,7 +457,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
           visible={readOnly}
           message={
             sheetsReadOnly
-              ? 'Google Sheets — Solo lectura: los datos están sincronizados en vivo pero las modificaciones están bloqueadas por seguridad.'
+              ? 'Modo consulta activo: los cambios están temporalmente deshabilitados.'
               : `Modo consulta (${permissions.role}): puedes revisar información y generar reportes PDF/CSV sin modificar registros.`
           }
         />

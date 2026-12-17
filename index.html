@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="es" class="dark">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0B0F19" />
+    <meta name="theme-color" content="#003557" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="icon" type="image/png" href="/logo-cecasa-c.png" />
     <title>Maquinaria CECASA — Flotilla y Mantenimiento</title>
@@ -25,7 +25,7 @@
             var s = p.toString();
             history.replaceState(null, '', window.location.pathname + (s ? '?' + s : '') + window.location.hash);
           }
-          var d = m !== 'light';
+          var d = m === 'dark';
           var r = document.documentElement;
           if (d) {
             r.classList.add('dark');

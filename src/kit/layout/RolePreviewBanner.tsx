@@ -21,7 +21,7 @@ export function RolePreviewBanner({
   return (
     <div
       role="status"
-      className={`no-print flex flex-wrap items-center justify-between gap-2 border-b border-[#D97706]/35 bg-[#FEF3C7] px-4 py-2 text-xs font-semibold text-[#92400E] dark:border-[#92400E] dark:bg-[#3A270B] dark:text-[#FBBF24] lg:px-6 ${className}`}
+      className={`flex flex-wrap items-center justify-between gap-2 border-b border-[#D97706]/35 bg-[#FEF3C7] px-4 py-2 text-xs font-semibold text-[#92400E] dark:border-[#92400E] dark:bg-[#3A270B] dark:text-[#FBBF24] lg:px-6 ${className}`}
     >
       <div className="flex min-w-0 items-center gap-2">
         <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />

@@ -46,23 +46,26 @@ export function KpiCard({
       <div className={`h-[3px] w-full shrink-0 ${TOP_BAR_CLASSES[tone]}`} />
       <div className="flex flex-1 flex-col justify-between gap-3 p-4">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-xs font-medium text-[#58595B] dark:text-[#94A3B8]">
+          <h2 className="truncate whitespace-nowrap text-xs font-medium text-[#58595B] dark:text-[#94A3B8]">
             {title}
           </h2>
-          {badge ? (
-            <span
-              className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums ${BADGE_CLASSES[tone]}`}
-            >
-              {badge}
-            </span>
-          ) : icon ? (
-            <span className="text-[#58595B] dark:text-[#94A3B8]">{icon}</span>
+          {icon ? (
+            <span className="shrink-0 text-[#58595B] dark:text-[#94A3B8]">{icon}</span>
           ) : null}
         </div>
         <div className="flex flex-col gap-1">
           <p className="text-2xl font-bold tracking-tight tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
             {value}
           </p>
+          {badge ? (
+            <div>
+              <span
+                className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums ${BADGE_CLASSES[tone]}`}
+              >
+                {badge}
+              </span>
+            </div>
+          ) : null}
           {subtitle ? (
             <p className="text-xs tabular-nums text-[#58595B] dark:text-[#94A3B8]">
               {subtitle}

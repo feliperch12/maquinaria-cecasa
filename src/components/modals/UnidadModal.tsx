@@ -482,7 +482,7 @@ export function UnidadModal({
               value={form.Factura}
               onChange={(nextValue) => setForm((prev) => ({ ...prev, Factura: nextValue }))}
               category="Facturas_Unidades"
-              placeholder="Folio, ruta AppSheet o enlace de Drive"
+              placeholder="Folio o enlace de documento"
               disabled={submitting}
             />
           </div>
