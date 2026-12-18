@@ -4,13 +4,10 @@ import {
   ChevronDown,
   ChevronRight,
   Download,
-  Edit3,
   Fuel,
   Plus,
   Receipt,
   ShieldAlert,
-  ShieldCheck,
-  Trash2,
 } from 'lucide-react';
 import {
   CombustibleModal,
@@ -18,6 +15,10 @@ import {
   SeguroModal,
   UnidadModal,
 } from '../components/modals';
+import {
+  SeguroInlineEditPanel,
+  UnidadInlineEditPanel,
+} from '../components/panels/FlotillaEditPanels';
 import { AttachmentBadge } from '../components/ui/AttachmentBadge';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -145,12 +146,10 @@ export function FlotillaPage(): React.JSX.Element {
   const [activeTab, setActiveTab] = useState<DrawerTab>('resumen');
   const [techAccordionOpen, setTechAccordionOpen] = useState<boolean>(false);
 
-  // Modal states
+  // Modal states (solo para altas nuevas)
   const [unidadModalOpen, setUnidadModalOpen] = useState<boolean>(false);
-  const [editingUnidad, setEditingUnidad] = useState<Unidad | null>(null);
 
   const [seguroModalOpen, setSeguroModalOpen] = useState<boolean>(false);
-  const [editingSeguro, setEditingSeguro] = useState<Seguro | null>(null);
   const [seguroDefaultUnitId, setSeguroDefaultUnitId] = useState<
     string | undefined
   >(undefined);
@@ -421,20 +420,10 @@ export function FlotillaPage(): React.JSX.Element {
   };
 
   const handleOpenCreateUnidad = (): void => {
-    setEditingUnidad(null);
     setUnidadModalOpen(true);
   };
 
-  const handleOpenEditUnidad = (unidad: Unidad): void => {
-    setEditingUnidad(unidad);
-    setUnidadModalOpen(true);
-  };
-
-  const handleOpenSeguroModal = (
-    unitId: string,
-    seguro?: Seguro,
-  ): void => {
-    setEditingSeguro(seguro ?? null);
+  const handleOpenCreateSeguroModal = (unitId: string): void => {
     setSeguroDefaultUnitId(unitId);
     setSeguroModalOpen(true);
   };
@@ -781,43 +770,6 @@ export function FlotillaPage(): React.JSX.Element {
         >
           {selectedUnit ? (
             <>
-              {/* Drawer Action Bar (hidden when readOnly) */}
-              {!readOnly ? (
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleOpenEditUnidad(selectedUnit)}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[rgba(0,53,87,0.16)] bg-[#FFFFFF] px-2.5 text-xs font-semibold text-[#003557] transition-colors hover:bg-[#EDF4F8] dark:border-[rgba(255,255,255,0.12)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826]"
-                  >
-                    <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Editar</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleOpenSeguroModal(
-                        selectedUnit.ID_Unidad,
-                        selectedSeguro,
-                      )
-                    }
-                    className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[rgba(0,53,87,0.16)] bg-[#FFFFFF] px-2.5 text-xs font-semibold text-[#176180] transition-colors hover:bg-[#EDF4F8] dark:border-[rgba(255,255,255,0.12)] dark:bg-[#192234] dark:text-[#BAE6FD] dark:hover:bg-[#121826]"
-                  >
-                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{selectedSeguro ? 'Editar Póliza' : '+ Póliza'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setConfirmDeleteUnit(selectedUnit)}
-                    className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#C62828]/25 bg-[#C62828]/10 px-2.5 text-xs font-semibold text-[#C62828] transition-colors hover:bg-[#C62828]/20 dark:border-[#C62828]/40 dark:bg-[#2D1216] dark:text-[#FCA5A5]"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Eliminar</span>
-                  </button>
-                </div>
-              ) : null}
-
               {/* 3 Mini-KPIs */}
               <div className="grid grid-cols-3 gap-2">
                 <div className="rounded-lg border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] p-2.5 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234]">
@@ -1005,6 +957,13 @@ export function FlotillaPage(): React.JSX.Element {
                       </dl>
                     ) : null}
                   </div>
+
+                  {!readOnly ? (
+                    <UnidadInlineEditPanel
+                      unidad={selectedUnit}
+                      onDelete={() => setConfirmDeleteUnit(selectedUnit)}
+                    />
+                  ) : null}
                 </div>
               ) : null}
 
@@ -1140,34 +1099,6 @@ export function FlotillaPage(): React.JSX.Element {
                             : ` (${selectedPolizaInfo.diasRestantes} d)`
                           : ''}
                       </span>
-
-                      {!readOnly ? (
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleOpenSeguroModal(
-                                selectedUnit.ID_Unidad,
-                                selectedSeguro,
-                              )
-                            }
-                            className="inline-flex h-8 items-center gap-1 rounded-[4px] border border-[rgba(0,53,87,0.16)] bg-[#FFFFFF] px-2.5 text-xs font-semibold text-[#003557] transition-colors hover:bg-[#EDF4F8] dark:border-[rgba(255,255,255,0.12)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826]"
-                          >
-                            <Edit3 className="h-3 w-3" aria-hidden="true" />
-                            <span>Editar póliza</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setConfirmDeleteSeguro(selectedSeguro)
-                            }
-                            className="inline-flex h-8 items-center gap-1 rounded-[4px] border border-[#C62828]/25 bg-[#C62828]/10 px-2.5 text-xs font-semibold text-[#C62828] transition-colors hover:bg-[#C62828]/20 dark:border-[#C62828]/40 dark:bg-[#2D1216] dark:text-[#FCA5A5]"
-                          >
-                            <Trash2 className="h-3 w-3" aria-hidden="true" />
-                            <span>Eliminar póliza</span>
-                          </button>
-                        </div>
-                      ) : null}
                     </div>
 
                     <dl className="divide-y divide-[rgba(0,53,87,0.08)] rounded-lg border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] text-xs dark:divide-[rgba(255,255,255,0.06)] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234]">
@@ -1259,6 +1190,13 @@ export function FlotillaPage(): React.JSX.Element {
                         </div>
                       </div>
                     ) : null}
+
+                    {!readOnly ? (
+                      <SeguroInlineEditPanel
+                        seguro={selectedSeguro}
+                        onDelete={() => setConfirmDeleteSeguro(selectedSeguro)}
+                      />
+                    ) : null}
                   </div>
                 ) : (
                   <EmptyState
@@ -1272,7 +1210,7 @@ export function FlotillaPage(): React.JSX.Element {
                         <button
                           type="button"
                           onClick={() =>
-                            handleOpenSeguroModal(selectedUnit.ID_Unidad)
+                            handleOpenCreateSeguroModal(selectedUnit.ID_Unidad)
                           }
                           className="inline-flex h-9 items-center gap-1.5 rounded-[4px] bg-[#003557] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#176180] dark:bg-[#1E7A9E]"
                         >
@@ -1289,17 +1227,15 @@ export function FlotillaPage(): React.JSX.Element {
         </SplitViewDrawer>
       </div>
 
-      {/* Modals */}
+      {/* Modals (solo altas nuevas) */}
       <UnidadModal
         open={unidadModalOpen}
         onClose={() => setUnidadModalOpen(false)}
-        initialData={editingUnidad}
       />
 
       <SeguroModal
         open={seguroModalOpen}
         onClose={() => setSeguroModalOpen(false)}
-        initialData={editingSeguro}
         defaultUnitId={seguroDefaultUnitId}
       />
 

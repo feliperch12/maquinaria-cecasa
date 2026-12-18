@@ -3,14 +3,12 @@ import { useLocation } from 'react-router-dom';
 import {
   Download,
   Droplets,
-  Edit3,
   Fuel,
   IdCard,
   MapPin,
   Phone,
   Plus,
   ShieldCheck,
-  Trash2,
   Truck,
   Users,
 } from 'lucide-react';
@@ -19,6 +17,11 @@ import {
   ChoferModal,
   UsuarioModal,
 } from '../components/modals';
+import {
+  BidonCatalogoInlineEditPanel,
+  ChoferInlineEditPanel,
+  UsuarioInlineEditPanel,
+} from '../components/panels/AdministracionEditPanels';
 import { AttachmentBadge } from '../components/ui/AttachmentBadge';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -221,19 +224,16 @@ export function AdministracionPage(): React.JSX.Element {
   const [selectedLicenseStatuses, setSelectedLicenseStatuses] = useState<LicenseStatus[]>([]);
   const [selectedChoferId, setSelectedChoferId] = useState<string | null>(null);
 
-  // Filtros Bidones
+  // Filtros Bidones y selecciones Split-View
   const [selectedBidonObras, setSelectedBidonObras] = useState<string[]>([]);
   const [selectedTiposBidon, setSelectedTiposBidon] = useState<TipoBidon[]>([]);
+  const [selectedBidonId, setSelectedBidonId] = useState<string | null>(null);
+  const [selectedUsuarioId, setSelectedUsuarioId] = useState<string | null>(null);
 
-  // Modales CRUD
+  // Modales CRUD (solo para altas nuevas)
   const [choferModalOpen, setChoferModalOpen] = useState<boolean>(false);
-  const [editingChofer, setEditingChofer] = useState<Chofer | null>(null);
-
   const [bidonModalOpen, setBidonModalOpen] = useState<boolean>(false);
-  const [editingBidon, setEditingBidon] = useState<Bidon | null>(null);
-
   const [usuarioModalOpen, setUsuarioModalOpen] = useState<boolean>(false);
-  const [editingUsuario, setEditingUsuario] = useState<UsuarioSistema | null>(null);
 
   // Confirmación de borrado
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
@@ -475,6 +475,20 @@ export function AdministracionPage(): React.JSX.Element {
       );
   }, [data.usuarios, normalizedQuery]);
 
+  const selectedBidonDetail = useMemo(() => {
+    if (!selectedBidonId) {
+      return null;
+    }
+    return bidonRows.find((row) => row.bidon.ID_Bidon === selectedBidonId) ?? null;
+  }, [selectedBidonId, bidonRows]);
+
+  const selectedUsuarioDetail = useMemo(() => {
+    if (!selectedUsuarioId) {
+      return null;
+    }
+    return usuarioRows.find((usr) => usr.ID_USUARIO === selectedUsuarioId) ?? null;
+  }, [selectedUsuarioId, usuarioRows]);
+
   // Exportadores CSV
   const handleExportChoferesCsv = (): void => {
     downloadCsvFile(
@@ -548,6 +562,9 @@ export function AdministracionPage(): React.JSX.Element {
         }
       } else if (deleteTarget.kind === 'bidon') {
         await deleteBidon(deleteTarget.item.ID_Bidon);
+        if (selectedBidonId === deleteTarget.item.ID_Bidon) {
+          setSelectedBidonId(null);
+        }
       } else {
         if (authenticatedUser?.ID_USUARIO === deleteTarget.item.ID_USUARIO) {
           pushToast(
@@ -559,6 +576,9 @@ export function AdministracionPage(): React.JSX.Element {
           return;
         }
         await deleteUsuario(deleteTarget.item.ID_USUARIO);
+        if (selectedUsuarioId === deleteTarget.item.ID_USUARIO) {
+          setSelectedUsuarioId(null);
+        }
       }
       setDeleteTarget(null);
     } catch {
@@ -731,10 +751,7 @@ export function AdministracionPage(): React.JSX.Element {
               {!readOnly ? (
                 <button
                   type="button"
-                  onClick={() => {
-                    setEditingChofer(null);
-                    setChoferModalOpen(true);
-                  }}
+                  onClick={() => setChoferModalOpen(true)}
                   className="inline-flex h-10 items-center justify-center gap-2 rounded-[4px] bg-[#003557] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#176180] dark:bg-[#1E7A9E] dark:hover:bg-[#176180]"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1005,34 +1022,17 @@ export function AdministracionPage(): React.JSX.Element {
                     )}
                   </div>
 
-                  {/* Acciones RBAC */}
+                  {/* Edición directa en panel (RBAC) */}
                   {!readOnly ? (
-                    <div className="flex items-center gap-2 border-t border-[rgba(0,53,87,0.12)] pt-3 dark:border-[rgba(255,255,255,0.08)]">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingChofer(selectedChoferDetail.chofer);
-                          setChoferModalOpen(true);
-                        }}
-                        className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-3 text-xs font-semibold text-[#26292B] transition-colors hover:bg-[#EDF4F8] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826]"
-                      >
-                        <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Editar</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setDeleteTarget({
-                            kind: 'chofer',
-                            item: selectedChoferDetail.chofer,
-                          })
-                        }
-                        className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-[4px] border border-[#C62828]/30 bg-[#C62828]/10 px-3 text-xs font-semibold text-[#C62828] transition-colors hover:bg-[#C62828]/20 dark:bg-[#2D1216] dark:text-[#FCA5A5] dark:hover:bg-[#3B171D]"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Eliminar</span>
-                      </button>
-                    </div>
+                    <ChoferInlineEditPanel
+                      chofer={selectedChoferDetail.chofer}
+                      onDelete={() =>
+                        setDeleteTarget({
+                          kind: 'chofer',
+                          item: selectedChoferDetail.chofer,
+                        })
+                      }
+                    />
                   ) : null}
                 </>
               ) : null}
@@ -1076,10 +1076,7 @@ export function AdministracionPage(): React.JSX.Element {
               {!readOnly ? (
                 <button
                   type="button"
-                  onClick={() => {
-                    setEditingBidon(null);
-                    setBidonModalOpen(true);
-                  }}
+                  onClick={() => setBidonModalOpen(true)}
                   className="inline-flex h-10 items-center justify-center gap-2 rounded-[4px] bg-[#003557] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#176180] dark:bg-[#1E7A9E] dark:hover:bg-[#176180]"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1089,106 +1086,154 @@ export function AdministracionPage(): React.JSX.Element {
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]">
-            {bidonRows.length === 0 ? (
-              <EmptyState
-                title="Sin bidones para mostrar"
-                description="Ajusta los filtros de obra, tipo de combustible o búsqueda global."
-                className="border-0"
-              />
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-left text-xs">
-                  <thead className="bg-[#003557] text-white dark:bg-[#0F273B]">
-                    <tr>
-                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Código</th>
-                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Nombre / Obra</th>
-                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Tipo de Combustible</th>
-                      <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Encargado</th>
-                      <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Recargas</th>
-                      <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Litros acumulados</th>
-                      {!readOnly ? (
-                        <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Acciones</th>
-                      ) : null}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[rgba(0,53,87,0.08)] dark:divide-[rgba(255,255,255,0.06)]">
-                    {bidonRows.map(
-                      ({ bidon, encargadoNombre, obraArea, recargas, litrosAcumulados }) => (
-                        <tr
-                          key={bidon.ID_Bidon}
-                          className="transition-colors hover:bg-[#EDF4F8]/60 dark:hover:bg-[#192234]/70"
-                        >
-                          <td className="px-4 py-3 font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD]">
-                            {bidon.Codigo}
-                          </td>
-                          <td className="px-4 py-3">
-                            <div className="font-semibold text-[#26292B] dark:text-[#F1F5F9]">
-                              {bidon.Nombre}
-                            </div>
-                            <div className="text-[11px] text-[#58595B] dark:text-[#94A3B8]">
-                              {bidon.ID_Bidon}
-                            </div>
-                          </td>
-                          <td className="px-4 py-3">
-                            <span
-                              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                                bidon.Tipo_Bidon === 'Diésel'
-                                  ? 'bg-[#003557]/12 text-[#003557] dark:bg-[#0F273B] dark:text-[#BAE6FD]'
-                                  : 'bg-[#D97706]/15 text-[#D97706] dark:bg-[#2B1E0A] dark:text-[#FCD34D]'
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+            <div className="min-w-0 flex-1 overflow-hidden rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]">
+              {bidonRows.length === 0 ? (
+                <EmptyState
+                  title="Sin bidones para mostrar"
+                  description="Ajusta los filtros de obra, tipo de combustible o búsqueda global."
+                  className="border-0"
+                />
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-xs">
+                    <thead className="bg-[#003557] text-white dark:bg-[#0F273B]">
+                      <tr>
+                        <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">Código</th>
+                        <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Nombre / Obra</th>
+                        <th className={`bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B] ${selectedBidonDetail ? 'hidden' : ''}`}>Tipo de Combustible</th>
+                        <th className={`bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B] ${selectedBidonDetail ? 'hidden' : ''}`}>Encargado</th>
+                        <th className={`bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B] ${selectedBidonDetail ? 'hidden' : ''}`}>Recargas</th>
+                        <th className="bg-[#003557] px-4 py-3 text-right text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">Litros acumulados</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[rgba(0,53,87,0.08)] dark:divide-[rgba(255,255,255,0.06)]">
+                      {bidonRows.map(
+                        ({ bidon, encargadoNombre, obraArea, recargas, litrosAcumulados }) => {
+                          const isSelected = selectedBidonId === bidon.ID_Bidon;
+                          return (
+                            <tr
+                              key={bidon.ID_Bidon}
+                              onClick={() =>
+                                setSelectedBidonId((prev) =>
+                                  prev === bidon.ID_Bidon ? null : bidon.ID_Bidon,
+                                )
+                              }
+                              className={`cursor-pointer transition-colors ${
+                                isSelected
+                                  ? SPLIT_VIEW_ACTIVE_ROW_CLASS
+                                  : 'hover:bg-[#EDF4F8]/60 dark:hover:bg-[#192234]/70'
                               }`}
                             >
-                              {bidon.Tipo_Bidon}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3">
-                            <div className="font-medium text-[#26292B] dark:text-[#F1F5F9]">
-                              {encargadoNombre}
-                            </div>
-                            <div className="text-[11px] text-[#58595B] dark:text-[#94A3B8]">
-                              {obraArea}
-                            </div>
-                          </td>
-                          <td className="px-4 py-3 text-right font-semibold tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
-                            {formatNumber(recargas)}
-                          </td>
-                          <td className="px-4 py-3 text-right font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD]">
-                            {formatLiters(litrosAcumulados)}
-                          </td>
-                          {!readOnly ? (
-                            <td className="px-4 py-3 text-right">
-                              <div className="inline-flex items-center justify-end gap-1.5">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setEditingBidon(bidon);
-                                    setBidonModalOpen(true);
-                                  }}
-                                  aria-label={`Editar bidón ${bidon.Codigo}`}
-                                  className="inline-flex h-8 items-center gap-1 rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-2.5 text-[11px] font-semibold text-[#26292B] transition-colors hover:bg-[#EDF4F8] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826]"
+                              <td className="whitespace-nowrap px-4 py-3 font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD]">
+                                {bidon.Codigo}
+                              </td>
+                              <td className="max-w-[200px] px-4 py-3">
+                                <div className="truncate font-semibold text-[#26292B] dark:text-[#F1F5F9]">
+                                  {bidon.Nombre}
+                                </div>
+                                <div className="truncate text-[11px] tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+                                  {bidon.ID_Bidon}
+                                </div>
+                              </td>
+                              <td className={`whitespace-nowrap px-4 py-3 ${selectedBidonDetail ? 'hidden' : ''}`}>
+                                <span
+                                  className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                                    bidon.Tipo_Bidon === 'Diésel'
+                                      ? 'bg-[#003557]/12 text-[#003557] dark:bg-[#0F273B] dark:text-[#BAE6FD]'
+                                      : 'bg-[#D97706]/15 text-[#D97706] dark:bg-[#2B1E0A] dark:text-[#FCD34D]'
+                                  }`}
                                 >
-                                  <Edit3 className="h-3 w-3" aria-hidden="true" />
-                                  <span>Editar</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setDeleteTarget({ kind: 'bidon', item: bidon })}
-                                  aria-label={`Eliminar bidón ${bidon.Codigo}`}
-                                  className="inline-flex h-8 items-center gap-1 rounded-[4px] border border-[#C62828]/30 bg-[#C62828]/10 px-2.5 text-[11px] font-semibold text-[#C62828] transition-colors hover:bg-[#C62828]/20 dark:bg-[#2D1216] dark:text-[#FCA5A5] dark:hover:bg-[#3B171D]"
-                                >
-                                  <Trash2 className="h-3 w-3" aria-hidden="true" />
-                                  <span>Eliminar</span>
-                                </button>
-                              </div>
-                            </td>
-                          ) : null}
-                        </tr>
-                      ),
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            )}
+                                  {bidon.Tipo_Bidon}
+                                </span>
+                              </td>
+                              <td className={`px-4 py-3 ${selectedBidonDetail ? 'hidden' : ''}`}>
+                                <div className="truncate font-medium text-[#26292B] dark:text-[#F1F5F9]">
+                                  {encargadoNombre}
+                                </div>
+                                <div className="truncate text-[11px] text-[#58595B] dark:text-[#94A3B8]">
+                                  {obraArea}
+                                </div>
+                              </td>
+                              <td className={`whitespace-nowrap px-4 py-3 text-right font-semibold tabular-nums text-[#26292B] dark:text-[#F1F5F9] ${selectedBidonDetail ? 'hidden' : ''}`}>
+                                {formatNumber(recargas)}
+                              </td>
+                              <td className="whitespace-nowrap px-4 py-3 text-right font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD]">
+                                {formatLiters(litrosAcumulados)}
+                              </td>
+                            </tr>
+                          );
+                        },
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            <SplitViewDrawer
+              open={Boolean(selectedBidonDetail)}
+              title={
+                selectedBidonDetail
+                  ? `${selectedBidonDetail.bidon.Codigo} · ${selectedBidonDetail.bidon.Nombre}`
+                  : ''
+              }
+              subtitle={
+                selectedBidonDetail
+                  ? `${selectedBidonDetail.bidon.ID_Bidon} · ${selectedBidonDetail.obraArea}`
+                  : undefined
+              }
+              badges={
+                selectedBidonDetail ? (
+                  <>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                        selectedBidonDetail.bidon.Tipo_Bidon === 'Diésel'
+                          ? 'bg-[#003557]/12 text-[#003557] dark:bg-[#0F273B] dark:text-[#BAE6FD]'
+                          : 'bg-[#D97706]/15 text-[#D97706] dark:bg-[#2B1E0A] dark:text-[#FCD34D]'
+                      }`}
+                    >
+                      {selectedBidonDetail.bidon.Tipo_Bidon}
+                    </span>
+                    <span className="rounded-full bg-[#EDF4F8] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-[#003557] dark:bg-[#192234] dark:text-[#BAE6FD]">
+                      {formatNumber(selectedBidonDetail.recargas)} recargas
+                    </span>
+                  </>
+                ) : null
+              }
+              onClose={() => setSelectedBidonId(null)}
+            >
+              {selectedBidonDetail ? (
+                <>
+                  <dl className="grid grid-cols-2 gap-2 rounded-lg border border-[rgba(0,53,87,0.12)] bg-[#EDF4F8]/50 p-3 text-xs dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234]/60">
+                    <div>
+                      <dt className="text-[11px] text-[#58595B] dark:text-[#94A3B8]">Encargado</dt>
+                      <dd className="truncate font-semibold text-[#26292B] dark:text-[#F1F5F9]">
+                        {selectedBidonDetail.encargadoNombre}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-[11px] text-[#58595B] dark:text-[#94A3B8]">Litros acumulados</dt>
+                      <dd className="font-semibold tabular-nums text-[#003557] dark:text-[#BAE6FD]">
+                        {formatLiters(selectedBidonDetail.litrosAcumulados)}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  {!readOnly ? (
+                    <BidonCatalogoInlineEditPanel
+                      bidon={selectedBidonDetail.bidon}
+                      onDelete={() =>
+                        setDeleteTarget({
+                          kind: 'bidon',
+                          item: selectedBidonDetail.bidon,
+                        })
+                      }
+                    />
+                  ) : null}
+                </>
+              ) : null}
+            </SplitViewDrawer>
           </div>
         </section>
       ) : null}
@@ -1207,10 +1252,7 @@ export function AdministracionPage(): React.JSX.Element {
             {!readOnly ? (
               <button
                 type="button"
-                onClick={() => {
-                  setEditingUsuario(null);
-                  setUsuarioModalOpen(true);
-                }}
+                onClick={() => setUsuarioModalOpen(true)}
                 className="inline-flex h-10 items-center justify-center gap-2 rounded-[4px] bg-[#003557] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#176180] dark:bg-[#1E7A9E] dark:hover:bg-[#176180]"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1219,160 +1261,183 @@ export function AdministracionPage(): React.JSX.Element {
             ) : null}
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]">
-            {usuarioRows.length === 0 ? (
-              <EmptyState
-                title="Sin usuarios para mostrar"
-                description="No hay usuarios que coincidan con la búsqueda global."
-                className="border-0"
-              />
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full table-fixed border-collapse text-left text-xs">
-                  <thead className="bg-[#003557] text-white dark:bg-[#0F273B]">
-                    <tr>
-                      <th className="w-[19%] bg-[#003557] px-2 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">Usuario</th>
-                      <th className="w-[18%] bg-[#003557] px-2 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">Correo</th>
-                      <th className="w-[16%] bg-[#003557] px-2 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">Rol</th>
-                      <th className="w-[11%] bg-[#003557] px-2 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">Área</th>
-                      <th className="w-[6%] bg-[#003557] px-2 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">Jefe</th>
-                      <th className="w-[8%] bg-[#003557] px-2 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">Estatus</th>
-                      <th className="w-[6%] bg-[#003557] px-2 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">PIN</th>
-                      {!readOnly ? (
-                        <th className="w-[16%] bg-[#003557] px-2 py-2.5 text-right text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">Acciones</th>
-                      ) : null}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[rgba(0,53,87,0.08)] dark:divide-[rgba(255,255,255,0.06)]">
-                    {usuarioRows.map((usr) => {
-                      const isCurrentAuthUser = authenticatedUser?.ID_USUARIO === usr.ID_USUARIO;
-                      return (
-                        <tr
-                          key={usr.ID_USUARIO}
-                          className="transition-colors hover:bg-[#EDF4F8]/60 dark:hover:bg-[#192234]/70"
-                        >
-                          <td className="px-2 py-2.5">
-                            <div className="flex min-w-0 items-center gap-1.5 font-semibold text-[#26292B] dark:text-[#F1F5F9]">
-                              <span className="truncate">{usr.NOMBRE_COMPLETO}</span>
-                              {isCurrentAuthUser ? (
-                                <span className="shrink-0 whitespace-nowrap rounded-full bg-[#EDF4F8] px-1.5 py-0.5 text-[10px] font-semibold text-[#003557] dark:bg-[#192234] dark:text-[#BAE6FD]">
-                                  Actual
-                                </span>
-                              ) : null}
-                            </div>
-                            <div className="truncate text-[11px] tabular-nums text-[#58595B] dark:text-[#94A3B8]">
-                              {usr.ID_USUARIO}
-                            </div>
-                          </td>
-                          <td className="truncate px-2 py-2.5 text-[#58595B] dark:text-[#94A3B8]">
-                            {usr.EMAIL}
-                          </td>
-                          <td className="px-2 py-2.5 whitespace-nowrap">
-                            <span className="inline-flex max-w-full items-center truncate whitespace-nowrap rounded-full bg-[#003557]/10 px-2 py-0.5 text-[11px] font-semibold text-[#003557] dark:bg-[#0F273B] dark:text-[#BAE6FD]">
-                              {formatRoleLabel(usr.ROL)}
-                            </span>
-                          </td>
-                          <td className="truncate px-2 py-2.5 text-[#26292B] dark:text-[#F1F5F9]">
-                            {usr.AREA}
-                          </td>
-                          <td className="px-2 py-2.5 whitespace-nowrap">
-                            <span
-                              className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                                usr.ES_JEFE_AREA
-                                  ? 'bg-[#176180]/15 text-[#176180] dark:bg-[#0F273B] dark:text-[#7DD3FC]'
-                                  : 'bg-[#58595B]/12 text-[#58595B] dark:bg-[#192234] dark:text-[#94A3B8]'
-                              }`}
-                            >
-                              {usr.ES_JEFE_AREA ? 'Sí' : 'No'}
-                            </span>
-                          </td>
-                          <td className="px-2 py-2.5 whitespace-nowrap">
-                            <span
-                              className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                                usr.ACTIVO
-                                  ? 'bg-[#499443]/15 text-[#499443] dark:bg-[#132A17] dark:text-[#86EFAC]'
-                                  : 'bg-[#C62828]/15 text-[#C62828] dark:bg-[#2D1216] dark:text-[#FCA5A5]'
-                              }`}
-                            >
-                              {usr.ACTIVO ? 'Activo' : 'Inactivo'}
-                            </span>
-                          </td>
-                          <td
-                            className="px-2 py-2.5 whitespace-nowrap font-semibold tracking-widest text-[#58595B] dark:text-[#94A3B8]"
-                            aria-label="PIN oculto"
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+            <div className="min-w-0 flex-1 overflow-hidden rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]">
+              {usuarioRows.length === 0 ? (
+                <EmptyState
+                  title="Sin usuarios para mostrar"
+                  description="No hay usuarios que coincidan con la búsqueda global."
+                  className="border-0"
+                />
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full table-fixed border-collapse text-left text-xs">
+                    <thead className="bg-[#003557] text-white dark:bg-[#0F273B]">
+                      <tr>
+                        <th className={`${selectedUsuarioDetail ? 'w-[44%]' : 'w-[22%]'} bg-[#003557] px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]`}>Usuario</th>
+                        <th className={`w-[23%] bg-[#003557] px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B] ${selectedUsuarioDetail ? 'hidden' : ''}`}>Correo</th>
+                        <th className={`${selectedUsuarioDetail ? 'w-[36%]' : 'w-[19%]'} bg-[#003557] px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]`}>Rol</th>
+                        <th className={`w-[13%] bg-[#003557] px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B] ${selectedUsuarioDetail ? 'hidden' : ''}`}>Área</th>
+                        <th className={`w-[7%] bg-[#003557] px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B] ${selectedUsuarioDetail ? 'hidden' : ''}`}>Jefe</th>
+                        <th className={`${selectedUsuarioDetail ? 'w-[20%]' : 'w-[9%]'} bg-[#003557] px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]`}>Estatus</th>
+                        <th className={`w-[7%] bg-[#003557] px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B] ${selectedUsuarioDetail ? 'hidden' : ''}`}>PIN</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[rgba(0,53,87,0.08)] dark:divide-[rgba(255,255,255,0.06)]">
+                      {usuarioRows.map((usr) => {
+                        const isCurrentAuthUser = authenticatedUser?.ID_USUARIO === usr.ID_USUARIO;
+                        const isSelected = selectedUsuarioId === usr.ID_USUARIO;
+                        return (
+                          <tr
+                            key={usr.ID_USUARIO}
+                            onClick={() =>
+                              setSelectedUsuarioId((prev) =>
+                                prev === usr.ID_USUARIO ? null : usr.ID_USUARIO,
+                              )
+                            }
+                            className={`cursor-pointer transition-colors ${
+                              isSelected
+                                ? SPLIT_VIEW_ACTIVE_ROW_CLASS
+                                : 'hover:bg-[#EDF4F8]/60 dark:hover:bg-[#192234]/70'
+                            }`}
                           >
-                            ••••
-                          </td>
-                          {!readOnly ? (
-                            <td className="px-2 py-2.5 text-right whitespace-nowrap">
-                              <div className="inline-flex items-center justify-end gap-1">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setEditingUsuario(usr);
-                                    setUsuarioModalOpen(true);
-                                  }}
-                                  aria-label={`Editar usuario ${usr.NOMBRE_COMPLETO}`}
-                                  className="inline-flex items-center gap-1 rounded-[4px] border border-[#D8E1E8] bg-[#FFFFFF] px-2 py-1 text-xs font-semibold text-[#26292B] transition-colors hover:bg-[#EDF4F8] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826]"
-                                >
-                                  <Edit3 className="h-3 w-3" aria-hidden="true" />
-                                  <span>Editar</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={isCurrentAuthUser}
-                                  title={
-                                    isCurrentAuthUser
-                                      ? 'No puedes eliminar al usuario autenticado actualmente'
-                                      : `Eliminar a ${usr.NOMBRE_COMPLETO}`
-                                  }
-                                  onClick={() => setDeleteTarget({ kind: 'usuario', item: usr })}
-                                  aria-label={`Eliminar usuario ${usr.NOMBRE_COMPLETO}`}
-                                  className="inline-flex items-center gap-1 rounded-[4px] border border-[#D8E1E8] bg-[#FFFFFF] px-2 py-1 text-xs font-semibold text-[#C62828] transition-colors hover:border-[#C62828] hover:bg-[#C62828]/10 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#2D1216] dark:text-[#FCA5A5] dark:hover:border-[#C62828] dark:hover:bg-[#3B171D]"
-                                >
-                                  <Trash2 className="h-3 w-3" aria-hidden="true" />
-                                  <span>Eliminar</span>
-                                </button>
+                            <td className="px-3 py-2.5">
+                              <div className="flex min-w-0 items-center gap-1.5 font-semibold text-[#26292B] dark:text-[#F1F5F9]">
+                                <span className="truncate">{usr.NOMBRE_COMPLETO}</span>
+                                {isCurrentAuthUser ? (
+                                  <span className="shrink-0 whitespace-nowrap rounded-full bg-[#EDF4F8] px-1.5 py-0.5 text-[10px] font-semibold text-[#003557] dark:bg-[#192234] dark:text-[#BAE6FD]">
+                                    Actual
+                                  </span>
+                                ) : null}
+                              </div>
+                              <div className="truncate text-[11px] tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+                                {usr.ID_USUARIO}
                               </div>
                             </td>
-                          ) : null}
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
+                            <td className={`truncate px-3 py-2.5 text-[#58595B] dark:text-[#94A3B8] ${selectedUsuarioDetail ? 'hidden' : ''}`}>
+                              {usr.EMAIL}
+                            </td>
+                            <td className="px-3 py-2.5 whitespace-nowrap">
+                              <span className="inline-flex max-w-full items-center truncate whitespace-nowrap rounded-full bg-[#003557]/10 px-2 py-0.5 text-[11px] font-semibold text-[#003557] dark:bg-[#0F273B] dark:text-[#BAE6FD]">
+                                {formatRoleLabel(usr.ROL)}
+                              </span>
+                            </td>
+                            <td className={`truncate px-3 py-2.5 text-[#26292B] dark:text-[#F1F5F9] ${selectedUsuarioDetail ? 'hidden' : ''}`}>
+                              {usr.AREA}
+                            </td>
+                            <td className={`px-3 py-2.5 whitespace-nowrap ${selectedUsuarioDetail ? 'hidden' : ''}`}>
+                              <span
+                                className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                  usr.ES_JEFE_AREA
+                                    ? 'bg-[#176180]/15 text-[#176180] dark:bg-[#0F273B] dark:text-[#7DD3FC]'
+                                    : 'bg-[#58595B]/12 text-[#58595B] dark:bg-[#192234] dark:text-[#94A3B8]'
+                                }`}
+                              >
+                                {usr.ES_JEFE_AREA ? 'Sí' : 'No'}
+                              </span>
+                            </td>
+                            <td className="px-3 py-2.5 whitespace-nowrap">
+                              <span
+                                className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                  usr.ACTIVO
+                                    ? 'bg-[#499443]/15 text-[#499443] dark:bg-[#132A17] dark:text-[#86EFAC]'
+                                    : 'bg-[#C62828]/15 text-[#C62828] dark:bg-[#2D1216] dark:text-[#FCA5A5]'
+                                }`}
+                              >
+                                {usr.ACTIVO ? 'Activo' : 'Inactivo'}
+                              </span>
+                            </td>
+                            <td
+                              className={`px-3 py-2.5 whitespace-nowrap font-semibold tracking-widest text-[#58595B] dark:text-[#94A3B8] ${selectedUsuarioDetail ? 'hidden' : ''}`}
+                              aria-label="PIN oculto"
+                            >
+                              ••••
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            <SplitViewDrawer
+              open={Boolean(selectedUsuarioDetail)}
+              title={selectedUsuarioDetail?.NOMBRE_COMPLETO ?? ''}
+              subtitle={
+                selectedUsuarioDetail
+                  ? `${selectedUsuarioDetail.ID_USUARIO} · ${selectedUsuarioDetail.EMAIL}`
+                  : undefined
+              }
+              badges={
+                selectedUsuarioDetail ? (
+                  <>
+                    <span className="rounded-full bg-[#003557]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#003557] dark:bg-[#0F273B] dark:text-[#BAE6FD]">
+                      {formatRoleLabel(selectedUsuarioDetail.ROL)}
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                        selectedUsuarioDetail.ACTIVO
+                          ? 'bg-[#499443]/15 text-[#499443] dark:bg-[#132A17] dark:text-[#86EFAC]'
+                          : 'bg-[#C62828]/15 text-[#C62828] dark:bg-[#2D1216] dark:text-[#FCA5A5]'
+                      }`}
+                    >
+                      {selectedUsuarioDetail.ACTIVO ? 'Activo' : 'Inactivo'}
+                    </span>
+                  </>
+                ) : null
+              }
+              onClose={() => setSelectedUsuarioId(null)}
+            >
+              {selectedUsuarioDetail ? (
+                !readOnly ? (
+                  <UsuarioInlineEditPanel
+                    usuario={selectedUsuarioDetail}
+                    isCurrentAuthUser={
+                      authenticatedUser?.ID_USUARIO === selectedUsuarioDetail.ID_USUARIO
+                    }
+                    onDelete={() =>
+                      setDeleteTarget({
+                        kind: 'usuario',
+                        item: selectedUsuarioDetail,
+                      })
+                    }
+                  />
+                ) : (
+                  <dl className="divide-y divide-[rgba(0,53,87,0.08)] rounded-lg border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] text-xs dark:divide-[rgba(255,255,255,0.06)] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234]">
+                    <div className="flex justify-between gap-3 px-3 py-2.5">
+                      <dt className="text-[#58595B] dark:text-[#94A3B8]">Área</dt>
+                      <dd className="font-semibold">{selectedUsuarioDetail.AREA}</dd>
+                    </div>
+                    <div className="flex justify-between gap-3 px-3 py-2.5">
+                      <dt className="text-[#58595B] dark:text-[#94A3B8]">Jefe de área</dt>
+                      <dd className="font-semibold">
+                        {selectedUsuarioDetail.ES_JEFE_AREA ? 'Sí' : 'No'}
+                      </dd>
+                    </div>
+                  </dl>
+                )
+              ) : null}
+            </SplitViewDrawer>
           </div>
         </section>
       ) : null}
 
-      {/* Modales CRUD */}
+      {/* Modales CRUD (solo altas nuevas) */}
       <ChoferModal
         open={choferModalOpen}
-        onClose={() => {
-          setChoferModalOpen(false);
-          setEditingChofer(null);
-        }}
-        initialData={editingChofer}
+        onClose={() => setChoferModalOpen(false)}
       />
 
       <BidonCatalogoModal
         open={bidonModalOpen}
-        onClose={() => {
-          setBidonModalOpen(false);
-          setEditingBidon(null);
-        }}
-        initialData={editingBidon}
+        onClose={() => setBidonModalOpen(false)}
       />
 
       <UsuarioModal
         open={usuarioModalOpen}
-        onClose={() => {
-          setUsuarioModalOpen(false);
-          setEditingUsuario(null);
-        }}
-        initialData={editingUsuario}
+        onClose={() => setUsuarioModalOpen(false)}
       />
 
       {/* Diálogo de borrado protegido */}

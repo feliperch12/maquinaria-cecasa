@@ -4,10 +4,8 @@ import {
   Container,
   Download,
   Fuel,
-  Pencil,
   Plus,
   Receipt,
-  Trash2,
   Wrench,
 } from 'lucide-react';
 import {
@@ -16,6 +14,12 @@ import {
   GastoModal,
   MantenimientoModal,
 } from '../components/modals';
+import {
+  BidonRegistroInlineEditPanel,
+  CombustibleInlineEditPanel,
+  GastoInlineEditPanel,
+  MantenimientoInlineEditPanel,
+} from '../components/panels/OperacionEditPanels';
 import { AttachmentBadge } from '../components/ui/AttachmentBadge';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -1465,35 +1469,16 @@ export function OperacionPage(): React.JSX.Element {
             </dl>
 
             {!readOnly ? (
-              <div className="flex items-center gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setModalState({
-                      type: 'combustible',
-                      initialData: activeCombustible,
-                    })
-                  }
-                  className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-3 text-xs font-semibold text-[#003557] transition-colors hover:bg-[#EDF4F8] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826]"
-                >
-                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Editar</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setDeleteTarget({
-                      tab: 'combustible',
-                      id: activeCombustible.ID_Registro,
-                      label: `la carga ${activeCombustible.Folio_Nota}`,
-                    })
-                  }
-                  className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-[4px] border border-[#C62828]/30 bg-[#C62828]/10 px-3 text-xs font-semibold text-[#C62828] transition-colors hover:bg-[#C62828] hover:text-white dark:border-[#FCA5A5]/20 dark:bg-[#2D1216] dark:text-[#FCA5A5] dark:hover:bg-[#C62828] dark:hover:text-white"
-                >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Eliminar</span>
-                </button>
-              </div>
+              <CombustibleInlineEditPanel
+                registro={activeCombustible}
+                onDelete={() =>
+                  setDeleteTarget({
+                    tab: 'combustible',
+                    id: activeCombustible.ID_Registro,
+                    label: `la carga ${activeCombustible.Folio_Nota}`,
+                  })
+                }
+              />
             ) : null}
           </SplitViewDrawer>
         ) : null}
@@ -1570,35 +1555,16 @@ export function OperacionPage(): React.JSX.Element {
             </dl>
 
             {!readOnly ? (
-              <div className="flex items-center gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setModalState({
-                      type: 'gastos',
-                      initialData: activeGasto,
-                    })
-                  }
-                  className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-3 text-xs font-semibold text-[#003557] transition-colors hover:bg-[#EDF4F8] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826]"
-                >
-                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Editar</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setDeleteTarget({
-                      tab: 'gastos',
-                      id: activeGasto.ID_Registro,
-                      label: `el gasto ${activeGasto.Folio_Documento || activeGasto.Proveedor}`,
-                    })
-                  }
-                  className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-[4px] border border-[#C62828]/30 bg-[#C62828]/10 px-3 text-xs font-semibold text-[#C62828] transition-colors hover:bg-[#C62828] hover:text-white dark:border-[#FCA5A5]/20 dark:bg-[#2D1216] dark:text-[#FCA5A5] dark:hover:bg-[#C62828] dark:hover:text-white"
-                >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Eliminar</span>
-                </button>
-              </div>
+              <GastoInlineEditPanel
+                registro={activeGasto}
+                onDelete={() =>
+                  setDeleteTarget({
+                    tab: 'gastos',
+                    id: activeGasto.ID_Registro,
+                    label: `el gasto ${activeGasto.Folio_Documento || activeGasto.Proveedor}`,
+                  })
+                }
+              />
             ) : null}
           </SplitViewDrawer>
         ) : null}
@@ -1666,35 +1632,16 @@ export function OperacionPage(): React.JSX.Element {
             </dl>
 
             {!readOnly ? (
-              <div className="flex items-center gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setModalState({
-                      type: 'bidones',
-                      initialData: activeBidon,
-                    })
-                  }
-                  className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-3 text-xs font-semibold text-[#003557] transition-colors hover:bg-[#EDF4F8] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826]"
-                >
-                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Editar</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setDeleteTarget({
-                      tab: 'bidones',
-                      id: activeBidon.ID_Registro,
-                      label: `la recarga ${activeBidon.Folio_Nota}`,
-                    })
-                  }
-                  className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-[4px] border border-[#C62828]/30 bg-[#C62828]/10 px-3 text-xs font-semibold text-[#C62828] transition-colors hover:bg-[#C62828] hover:text-white dark:border-[#FCA5A5]/20 dark:bg-[#2D1216] dark:text-[#FCA5A5] dark:hover:bg-[#C62828] dark:hover:text-white"
-                >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Eliminar</span>
-                </button>
-              </div>
+              <BidonRegistroInlineEditPanel
+                registro={activeBidon}
+                onDelete={() =>
+                  setDeleteTarget({
+                    tab: 'bidones',
+                    id: activeBidon.ID_Registro,
+                    label: `la recarga ${activeBidon.Folio_Nota}`,
+                  })
+                }
+              />
             ) : null}
           </SplitViewDrawer>
         ) : null}
@@ -1769,35 +1716,16 @@ export function OperacionPage(): React.JSX.Element {
             </dl>
 
             {!readOnly ? (
-              <div className="flex items-center gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setModalState({
-                      type: 'mantenimiento',
-                      initialData: activeMantenimiento,
-                    })
-                  }
-                  className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-3 text-xs font-semibold text-[#003557] transition-colors hover:bg-[#EDF4F8] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826]"
-                >
-                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Editar</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setDeleteTarget({
-                      tab: 'mantenimiento',
-                      id: activeMantenimiento.ID_Registro,
-                      label: `el mantenimiento ${activeMantenimiento.Folio}`,
-                    })
-                  }
-                  className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-[4px] border border-[#C62828]/30 bg-[#C62828]/10 px-3 text-xs font-semibold text-[#C62828] transition-colors hover:bg-[#C62828] hover:text-white dark:border-[#FCA5A5]/20 dark:bg-[#2D1216] dark:text-[#FCA5A5] dark:hover:bg-[#C62828] dark:hover:text-white"
-                >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Eliminar</span>
-                </button>
-              </div>
+              <MantenimientoInlineEditPanel
+                registro={activeMantenimiento}
+                onDelete={() =>
+                  setDeleteTarget({
+                    tab: 'mantenimiento',
+                    id: activeMantenimiento.ID_Registro,
+                    label: `el mantenimiento ${activeMantenimiento.Folio}`,
+                  })
+                }
+              />
             ) : null}
           </SplitViewDrawer>
         ) : null}
