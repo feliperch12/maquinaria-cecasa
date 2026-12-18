@@ -23,7 +23,7 @@ const TOAST_STYLES: Record<
   },
   info: {
     border: 'border-[#176180]/45 dark:border-[#1E7A9E]/45',
-    iconColor: 'text-[#176180] dark:text-[#1E7A9E]',
+    iconColor: 'text-[#176180] dark:text-[#38BDF8]',
     Icon: Info,
   },
 };

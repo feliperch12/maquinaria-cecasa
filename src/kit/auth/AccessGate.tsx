@@ -207,7 +207,7 @@ export function AccessGate({
               className="flex flex-col items-center gap-3 rounded-lg border border-[rgba(0,53,87,0.12)] bg-[#EDF4F8] px-4 py-6 text-center dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234]"
             >
               <Loader2
-                className="h-6 w-6 animate-spin text-[#003557] dark:text-[#1E7A9E]"
+                className="h-6 w-6 animate-spin text-[#003557] dark:text-[#38BDF8]"
                 aria-hidden="true"
               />
               <p className="text-xs font-semibold text-[#003557] dark:text-[#F1F5F9]">

@@ -474,10 +474,13 @@ export function TabuladorTcoPage(): React.JSX.Element {
       {/* Encabezado de pantalla */}
       <div className="no-print flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#26292B] dark:text-[#F1F5F9]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#176180] dark:text-[#38BDF8]">
+            ANÁLISIS FINANCIERO Y EFICIENCIA
+          </p>
+          <h1 className="mt-1 text-xl font-bold tracking-tight text-[#003557] sm:text-2xl dark:text-[#F1F5F9]">
             Tabulador TCO y Matrices Mensuales
           </h1>
-          <p className="text-xs tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+          <p className="mt-1 text-xs tabular-nums text-[#58595B] sm:text-sm dark:text-[#94A3B8]">
             Horizonte {horizon} ({formatShortDate(startIso)} al {formatShortDate(endIso)}) · TCO acumulado:{' '}
             {formatCurrencyMXN(visibleTco.grandTotalAcumulado)} · Ratio global:{' '}
             {formatPercent(visibleTco.grandTotalRatio)}
@@ -519,7 +522,7 @@ export function TabuladorTcoPage(): React.JSX.Element {
       <div
         role="tablist"
         aria-label="Vistas del Tabulador TCO"
-        className="no-print inline-flex w-fit flex-wrap items-center gap-1 rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] p-1 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]"
+        className="no-print inline-flex w-fit flex-wrap items-center gap-1 rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#EDF4F8] p-1 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234]"
       >
         {(Object.keys(TAB_LABELS) as TabuladorTab[]).map((tabKey) => {
           const isActive = activeTab === tabKey;

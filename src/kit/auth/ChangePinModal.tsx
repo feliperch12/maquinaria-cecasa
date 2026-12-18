@@ -177,7 +177,7 @@ export function ChangePinModal({
       >
         <div className="flex items-center justify-between border-b border-[rgba(0,53,87,0.12)] px-6 py-4 dark:border-[rgba(255,255,255,0.08)]">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-[4px] bg-[#EDF4F8] text-[#003557] dark:bg-[#192234] dark:text-[#1E7A9E]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-[4px] bg-[#EDF4F8] text-[#003557] dark:bg-[#192234] dark:text-[#38BDF8]">
               <KeyRound className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>

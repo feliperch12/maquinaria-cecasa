@@ -58,7 +58,7 @@ export function SplitViewDrawer({
     >
       <aside
         aria-label={title}
-        className={`ml-auto flex h-[100dvh] w-full min-w-0 max-w-[440px] shrink-0 flex-col gap-4 overflow-y-auto bg-[#FFFFFF] p-4 pb-safe shadow-2xl lg:ml-0 lg:h-auto lg:w-[440px] lg:max-w-full lg:overflow-hidden lg:rounded-xl lg:border lg:border-[rgba(0,53,87,0.12)] lg:pb-4 lg:shadow-none dark:bg-[#121826] lg:dark:border-[rgba(255,255,255,0.08)] ${className}`}
+        className={`ml-auto flex h-[100dvh] w-full min-w-0 max-w-[440px] shrink-0 flex-col gap-4 overflow-y-auto border-l border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] p-4 pb-safe lg:ml-0 lg:h-auto lg:w-[440px] lg:max-w-full lg:overflow-hidden lg:rounded-xl lg:border lg:border-[rgba(0,53,87,0.12)] lg:pb-4 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826] lg:dark:border-[rgba(255,255,255,0.08)] ${className}`}
       >
         <div className="flex items-start justify-between gap-3 border-b border-[rgba(0,53,87,0.12)] pb-3 dark:border-[rgba(255,255,255,0.08)]">
           <div className="min-w-0 flex-1">
@@ -79,7 +79,7 @@ export function SplitViewDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label="Cerrar panel de detalle"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] text-[#003557] transition-colors hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] sm:h-8 sm:w-8 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#94A3B8] dark:hover:bg-[#0B0F19] dark:hover:text-[#F1F5F9] dark:focus-visible:ring-[#1E7A9E]"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] text-[#003557] transition-colors hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] lg:h-8 lg:w-8 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#94A3B8] dark:hover:bg-[#0B0F19] dark:hover:text-[#F1F5F9] dark:focus-visible:ring-[#1E7A9E]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>

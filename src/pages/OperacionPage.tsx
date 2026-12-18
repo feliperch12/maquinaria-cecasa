@@ -818,10 +818,13 @@ export function OperacionPage(): React.JSX.Element {
       {/* Cabecera */}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#26292B] dark:text-[#F1F5F9]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#176180] dark:text-[#38BDF8]">
+            BITÁCORA DE CAMPO
+          </p>
+          <h1 className="mt-1 text-xl font-bold tracking-tight text-[#003557] sm:text-2xl dark:text-[#F1F5F9]">
             Operación Diaria
           </h1>
-          <p className="mt-0.5 text-xs tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+          <p className="mt-1 text-xs tabular-nums text-[#58595B] sm:text-sm dark:text-[#94A3B8]">
             Horizonte {horizon} · {currentRowCount}{' '}
             {currentRowCount === 1 ? 'registro visible' : 'registros visibles'}
           </p>
@@ -853,7 +856,7 @@ export function OperacionPage(): React.JSX.Element {
       {/* Sub-tabs segmentados */}
       <nav
         aria-label="Módulos de operación diaria"
-        className="flex flex-wrap gap-1.5 rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] p-1.5 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]"
+        className="flex flex-wrap gap-1.5 rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#EDF4F8] p-1.5 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234]"
       >
         {TAB_CONFIG.map((tab) => {
           const isActive = activeTab === tab.id;

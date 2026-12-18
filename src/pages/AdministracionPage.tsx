@@ -623,10 +623,13 @@ export function AdministracionPage(): React.JSX.Element {
       {/* Cabecera */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#26292B] dark:text-[#F1F5F9]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#176180] dark:text-[#38BDF8]">
+            CATÁLOGOS Y CONTROL
+          </p>
+          <h1 className="mt-1 text-xl font-bold tracking-tight text-[#003557] sm:text-2xl dark:text-[#F1F5F9]">
             Administración y Catálogos
           </h1>
-          <p className="text-xs tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+          <p className="mt-1 text-xs tabular-nums text-[#58595B] sm:text-sm dark:text-[#94A3B8]">
             {data.choferes.length} choferes ({expiredLicensesCount} licencias vencidas) ·{' '}
             {data.bidones.length} bidones en catálogo
             {canViewUsuariosTab ? ` · ${data.usuarios.length} usuarios registrados` : ''}
@@ -638,7 +641,7 @@ export function AdministracionPage(): React.JSX.Element {
       <div
         role="tablist"
         aria-label="Secciones de administración"
-        className="inline-flex w-full flex-wrap items-center gap-1 rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] p-1 sm:w-fit dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]"
+        className="inline-flex w-full flex-wrap items-center gap-1 rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#EDF4F8] p-1 sm:w-fit dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234]"
       >
         <button
           type="button"
@@ -938,7 +941,7 @@ export function AdministracionPage(): React.JSX.Element {
                   <div>
                     <div className="mb-2 flex items-center justify-between">
                       <h3 className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#26292B] dark:text-[#F1F5F9]">
-                        <Truck className="h-3.5 w-3.5 text-[#003557] dark:text-[#1E7A9E]" aria-hidden="true" />
+                        <Truck className="h-3.5 w-3.5 text-[#003557] dark:text-[#38BDF8]" aria-hidden="true" />
                         <span>Unidades asignadas</span>
                       </h3>
                       <span className="rounded-full bg-[#EDF4F8] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#003557] dark:bg-[#192234] dark:text-[#BAE6FD]">
@@ -983,7 +986,7 @@ export function AdministracionPage(): React.JSX.Element {
                   <div>
                     <div className="mb-2 flex items-center justify-between">
                       <h3 className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#26292B] dark:text-[#F1F5F9]">
-                        <Droplets className="h-3.5 w-3.5 text-[#003557] dark:text-[#1E7A9E]" aria-hidden="true" />
+                        <Droplets className="h-3.5 w-3.5 text-[#003557] dark:text-[#38BDF8]" aria-hidden="true" />
                         <span>Cargas recientes de combustible</span>
                       </h3>
                       <span className="rounded-full bg-[#EDF4F8] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#003557] dark:bg-[#192234] dark:text-[#BAE6FD]">
@@ -1243,7 +1246,7 @@ export function AdministracionPage(): React.JSX.Element {
         <section aria-label="Usuarios y Permisos" className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] p-3 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]">
             <div className="inline-flex items-center gap-2 text-xs text-[#58595B] dark:text-[#94A3B8]">
-              <ShieldCheck className="h-4 w-4 text-[#003557] dark:text-[#1E7A9E]" aria-hidden="true" />
+              <ShieldCheck className="h-4 w-4 text-[#003557] dark:text-[#38BDF8]" aria-hidden="true" />
               <span>
                 Directorio de usuarios y permisos · Control de acceso por rol y área
               </span>

@@ -2,10 +2,10 @@ import { Loader2, Save, Trash2 } from 'lucide-react';
 import { ModalFormError } from '../modals/modalShared';
 
 export const PANEL_LABEL_CLASS =
-  'mb-1 block text-[11px] font-semibold text-[#26292B] dark:text-[#F1F5F9]';
+  'mb-1.5 block text-xs font-semibold text-[#26292B] dark:text-[#F1F5F9]';
 
 export const PANEL_INPUT_CLASS =
-  'h-9 w-full rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-2.5 text-xs text-[#26292B] transition-colors placeholder:text-[#58595B]/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] disabled:cursor-not-allowed disabled:opacity-60 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826] dark:text-[#F1F5F9] dark:placeholder:text-[#94A3B8]/65 dark:focus-visible:ring-[#1E7A9E]';
+  'h-10 w-full rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-3 text-sm text-[#26292B] transition-colors placeholder:text-[#58595B]/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] disabled:cursor-not-allowed disabled:opacity-60 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:placeholder:text-[#94A3B8]/65 dark:focus-visible:ring-[#1E7A9E]';
 
 export const PANEL_TEXTAREA_CLASS =
   'w-full rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-2.5 py-2 text-xs text-[#26292B] transition-colors placeholder:text-[#58595B]/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] disabled:cursor-not-allowed disabled:opacity-60 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826] dark:text-[#F1F5F9] dark:placeholder:text-[#94A3B8]/65 dark:focus-visible:ring-[#1E7A9E]';
@@ -42,7 +42,7 @@ export function PanelEditSection({
       onSubmit={onSubmit}
       className="flex flex-col gap-3 rounded-lg border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] p-3.5 font-sans dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234]/60"
     >
-      <h3 className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#003557] dark:text-[#BAE6FD]">
+      <h3 className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#003557] dark:text-[#38BDF8]">
         {title}
       </h3>
 

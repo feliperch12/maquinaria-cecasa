@@ -109,9 +109,9 @@ export function MobileBottomNav({
       {/* Barra de navegación inferior fija en < lg */}
       <nav
         aria-label="Navegación móvil"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-[rgba(0,53,87,0.12)] bg-[#FFFFFF]/95 backdrop-blur pb-safe lg:hidden dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]/95"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[rgba(0,53,87,0.12)] bg-[#FFFFFF]/95 backdrop-blur pb-safe lg:hidden dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]/95"
       >
-        <div className="flex items-stretch justify-around px-1">
+        <div className="flex h-16 items-stretch justify-around px-1">
           {visiblePrimaryTabs.map((item) => {
             const Icon = item.icon;
             return (
@@ -121,7 +121,7 @@ export function MobileBottomNav({
                 end={item.to === '/'}
                 onClick={() => setMoreOpen(false)}
                 className={({ isActive }) =>
-                  `flex min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#176180] dark:focus-visible:ring-[#1E7A9E] ${
+                  `flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg px-1 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#176180] dark:focus-visible:ring-[#1E7A9E] ${
                     isActive
                       ? 'text-[#003557] dark:text-[#38BDF8]'
                       : 'text-[#58595B] hover:text-[#26292B] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
@@ -132,7 +132,7 @@ export function MobileBottomNav({
                   <>
                     <span
                       className={`inline-flex h-7 w-10 items-center justify-center rounded-full transition-colors ${
-                        isActive ? 'bg-[#003557]/10 dark:bg-[#1E7A9E]/25' : ''
+                        isActive ? 'bg-[#EDF4F8] dark:bg-[#192234]' : ''
                       }`}
                     >
                       <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={2} aria-hidden="true" />
@@ -150,7 +150,7 @@ export function MobileBottomNav({
             aria-expanded={moreOpen}
             aria-haspopup="dialog"
             aria-label="Más opciones"
-            className={`flex min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#176180] dark:focus-visible:ring-[#1E7A9E] ${
+            className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg px-1 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#176180] dark:focus-visible:ring-[#1E7A9E] ${
               moreOpen || isSecondaryRouteActive
                 ? 'text-[#003557] dark:text-[#38BDF8]'
                 : 'text-[#58595B] hover:text-[#26292B] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
@@ -158,7 +158,7 @@ export function MobileBottomNav({
           >
             <span
               className={`inline-flex h-7 w-10 items-center justify-center rounded-full transition-colors ${
-                moreOpen || isSecondaryRouteActive ? 'bg-[#003557]/10 dark:bg-[#1E7A9E]/25' : ''
+                moreOpen || isSecondaryRouteActive ? 'bg-[#EDF4F8] dark:bg-[#192234]' : ''
               }`}
             >
               <MoreHorizontal className="h-[18px] w-[18px] shrink-0" strokeWidth={2} aria-hidden="true" />
@@ -179,7 +179,7 @@ export function MobileBottomNav({
             aria-modal="true"
             aria-label="Más opciones y cuenta"
             onClick={(event) => event.stopPropagation()}
-            className="max-h-[85dvh] w-full overflow-y-auto rounded-t-2xl border-t border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] p-4 pb-safe shadow-2xl dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]"
+            className="max-h-[85dvh] w-full overflow-y-auto overscroll-contain rounded-t-xl border-t border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] p-4 pb-safe dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]"
           >
             {/* Encabezado con usuario y cierre */}
             <div className="mb-4 flex items-center justify-between gap-3 border-b border-[rgba(0,53,87,0.12)] pb-3 dark:border-[rgba(255,255,255,0.08)]">
@@ -188,15 +188,15 @@ export function MobileBottomNav({
                   <>
                     <span
                       aria-hidden="true"
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#176180] text-xs font-bold text-white"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#176180] text-xs font-bold text-white dark:bg-[#1E7A9E]"
                     >
                       {userInitials}
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-[#26292B] dark:text-[#F1F5F9]">
+                      <p className="truncate text-sm font-bold text-[#003557] dark:text-[#F1F5F9]">
                         {effectiveUser.NOMBRE_COMPLETO}
                       </p>
-                      <p className="truncate text-xs text-[#58595B] dark:text-[#94A3B8]">
+                      <p className="truncate text-xs font-medium text-[#176180] dark:text-[#38BDF8]">
                         {formatRoleLabel(effectiveUser.ROL)}
                       </p>
                     </div>

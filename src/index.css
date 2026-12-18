@@ -10,6 +10,7 @@
 @layer base {
   html,
   body {
+    overflow-x: clip;
     font-family: var(--font-sans);
     background-color: #F6F9FB;
     color: #26292B;

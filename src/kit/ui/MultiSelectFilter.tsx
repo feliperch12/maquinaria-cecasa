@@ -193,7 +193,7 @@ export function MultiSelectFilter<T extends string = string>({
               aria-hidden="true"
               className={`h-3.5 w-3.5 shrink-0 ${
                 hasSelection
-                  ? 'text-[#003557] dark:text-[#1E7A9E]'
+                  ? 'text-[#003557] dark:text-[#38BDF8]'
                   : 'text-[#58595B] dark:text-[#94A3B8]'
               }`}
             />
@@ -257,7 +257,7 @@ export function MultiSelectFilter<T extends string = string>({
               type="button"
               disabled={allVisibleSelected || filteredOptions.length === 0}
               onClick={handleSelectAllVisible}
-              className="rounded-[4px] text-[11px] font-semibold text-[#176180] transition-colors hover:text-[#003557] disabled:cursor-not-allowed disabled:opacity-40 dark:text-[#1E7A9E] dark:hover:text-[#F1F5F9]"
+              className="rounded-[4px] text-[11px] font-semibold text-[#176180] transition-colors hover:text-[#003557] disabled:cursor-not-allowed disabled:opacity-40 dark:text-[#38BDF8] dark:hover:text-[#F1F5F9]"
             >
               Seleccionar todos
             </button>

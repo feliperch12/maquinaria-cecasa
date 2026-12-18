@@ -41,33 +41,33 @@ export function KpiCard({
 }: KpiCardProps): React.JSX.Element {
   return (
     <article
-      className={`flex flex-col overflow-hidden rounded-lg border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826] ${className}`}
+      className={`flex flex-col overflow-hidden rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826] ${className}`}
     >
       <div className={`h-[3px] w-full shrink-0 ${TOP_BAR_CLASSES[tone]}`} />
-      <div className="flex flex-1 flex-col justify-between gap-3 p-4">
+      <div className="flex flex-1 flex-col justify-between gap-3 p-5">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="truncate whitespace-nowrap text-xs font-medium text-[#58595B] dark:text-[#94A3B8]">
+          <h2 className="truncate whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.04em] text-[#58595B] dark:text-[#94A3B8]">
             {title}
           </h2>
           {icon ? (
             <span className="shrink-0 text-[#58595B] dark:text-[#94A3B8]">{icon}</span>
           ) : null}
         </div>
-        <div className="flex flex-col gap-1">
-          <p className="text-2xl font-bold tracking-tight tabular-nums text-[#26292B] dark:text-[#F1F5F9]">
+        <div className="flex flex-col gap-2">
+          <p className="text-[28px] leading-[36px] font-bold tracking-tight tabular-nums text-[#26292B] dark:text-[#F1F5F9] sm:text-[32px]">
             {value}
           </p>
           {badge ? (
             <div>
               <span
-                className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums ${BADGE_CLASSES[tone]}`}
+                className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${BADGE_CLASSES[tone]}`}
               >
                 {badge}
               </span>
             </div>
           ) : null}
           {subtitle ? (
-            <p className="text-xs tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+            <p className="border-t border-[rgba(0,53,87,0.08)] pt-2.5 text-xs tabular-nums text-[#58595B] dark:border-[rgba(255,255,255,0.08)] dark:text-[#94A3B8]">
               {subtitle}
             </p>
           ) : null}

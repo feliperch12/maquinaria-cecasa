@@ -482,10 +482,13 @@ export function FlotillaPage(): React.JSX.Element {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#26292B] dark:text-[#F1F5F9]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#176180] dark:text-[#38BDF8]">
+            ACTIVOS Y COBERTURA
+          </p>
+          <h1 className="mt-1 text-xl font-bold tracking-tight text-[#003557] sm:text-2xl dark:text-[#F1F5F9]">
             Flotilla y Seguros
           </h1>
-          <p className="text-xs tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+          <p className="mt-1 text-xs tabular-nums text-[#58595B] sm:text-sm dark:text-[#94A3B8]">
             {visibleUnidades.length} de {filteredUnidades.length} unidades ·{' '}
             {data.seguros.length} pólizas registradas · {data.choferes.length}{' '}
             choferes

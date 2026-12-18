@@ -211,13 +211,13 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
                   <img
                     src={`${import.meta.env.BASE_URL}logo-cecasa-c.png`}
                     alt="Logotipo CECASA"
-                    className="h-7 w-7 shrink-0 object-contain"
+                    className="h-8 w-8 shrink-0 object-contain"
                   />
                   <div className="min-w-0">
-                    <p className="truncate text-[13px] font-semibold leading-tight text-[#003557] dark:text-[#F1F5F9]">
+                    <p className="truncate text-sm font-bold leading-tight text-[#003557] dark:text-[#F1F5F9]">
                       Maquinaria CECASA
                     </p>
-                    <p className="truncate text-[9.5px] font-semibold uppercase tracking-[0.04em] text-[#58595B] dark:text-[#94A3B8]">
+                    <p className="truncate text-[10px] font-semibold uppercase tracking-[0.04em] text-[#58595B] dark:text-[#94A3B8]">
                       FLOTILLA Y MANTENIMIENTO
                     </p>
                   </div>
@@ -254,7 +254,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
                 onClick={() => handleSetCollapsed(false)}
                 aria-label="Expandir barra lateral"
                 title="Expandir barra lateral"
-                className="inline-flex h-9 w-10 items-center justify-center rounded-lg border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] text-[#003557] transition-colors hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#0B0F19] dark:focus-visible:ring-[#1E7A9E]"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] text-[#003557] transition-colors hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#0B0F19] dark:focus-visible:ring-[#1E7A9E]"
               >
                 <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -275,12 +275,12 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
                   end={item.to === '/'}
                   title={collapsed ? item.label : undefined}
                   className={({ isActive }) =>
-                    `flex items-center rounded-lg text-[13px] font-medium transition-colors duration-120 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:focus-visible:ring-[#1E7A9E] ${
-                      collapsed ? 'h-10 justify-center px-2' : 'gap-3 px-3 py-2'
+                    `flex items-center rounded-lg text-sm transition-colors duration-120 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:focus-visible:ring-[#1E7A9E] ${
+                      collapsed ? 'h-10 justify-center px-2' : 'gap-2.5 px-3 py-2'
                     } ${
                       isActive
-                        ? 'bg-[#003557] text-white dark:bg-[#1E7A9E] dark:text-white'
-                        : 'text-[#58595B] hover:bg-[#EDF4F8] hover:text-[#26292B] dark:text-[#94A3B8] dark:hover:bg-[#192234] dark:hover:text-[#F1F5F9]'
+                        ? 'bg-[#003557] font-semibold text-white dark:bg-[#1E7A9E] dark:text-white'
+                        : 'font-medium text-[#58595B] hover:bg-[#EDF4F8] hover:text-[#26292B] dark:text-[#94A3B8] dark:hover:bg-[#192234] dark:hover:text-[#F1F5F9]'
                     }`
                   }
                 >
@@ -359,18 +359,18 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
       {/* CONTENEDOR PRINCIPAL */}
       <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
         {/* TOPBAR FIJA */}
-        <header className="sticky top-0 z-30 flex h-[60px] shrink-0 items-center justify-between gap-2 border-b border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-3 lg:h-[68px] lg:px-6 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]">
+        <header className="sticky top-0 z-30 flex h-[68px] shrink-0 items-center justify-between gap-2 border-b border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-3 lg:px-6 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]">
           {/* Barra móvil compacta (< lg) */}
           <div className="flex min-w-0 flex-1 items-center justify-between gap-2 lg:hidden">
             <div className="flex min-w-0 items-center gap-2">
               <img
                 src={`${import.meta.env.BASE_URL}logo-cecasa-c.png`}
                 alt="CECASA"
-                className="h-7 w-7 shrink-0 object-contain"
+                className="h-8 w-8 shrink-0 object-contain"
               />
               <div className="min-w-0">
-                <p className="truncate text-[13px] font-semibold leading-tight text-[#003557] dark:text-[#F1F5F9]">
-                  Maquinaria
+                <p className="truncate text-[13px] font-bold leading-tight text-[#003557] dark:text-[#F1F5F9]">
+                  Maquinaria CECASA
                 </p>
                 <div className="mt-0.5 flex items-center gap-1">
                   <ConnectionStatusDot mode={connectionMode} />
@@ -491,7 +491,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
               disabled={isSyncing}
               aria-label="Sincronizar información"
               title="Sincronizar información"
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] text-[#003557] transition-colors hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] disabled:opacity-60 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826] dark:focus-visible:ring-[#1E7A9E]"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] text-[#003557] transition-colors hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] disabled:opacity-60 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826] dark:focus-visible:ring-[#1E7A9E]"
             >
               <RefreshCw
                 className={`h-4 w-4 ${isSyncing ? 'animate-spin' : ''}`}
@@ -504,7 +504,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
               onClick={toggleTheme}
               aria-label={isDark ? 'Activar modo claro' : 'Activar modo oscuro'}
               title={isDark ? 'Activar modo claro' : 'Activar modo oscuro'}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] transition-colors hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:hover:bg-[#121826] dark:focus-visible:ring-[#1E7A9E]"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] transition-colors hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:hover:bg-[#121826] dark:focus-visible:ring-[#1E7A9E]"
             >
               {isDark ? (
                 <Sun className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
@@ -518,7 +518,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
               onClick={logout}
               aria-label="Cerrar sesión"
               title="Cerrar sesión"
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] text-[#58595B] transition-colors hover:border-[#C62828]/40 hover:bg-[#C62828]/10 hover:text-[#C62828] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C62828] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#94A3B8] dark:hover:border-[#C62828]/50 dark:hover:bg-[#C62828]/20 dark:hover:text-[#FCA5A5]"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#F6F9FB] text-[#58595B] transition-colors hover:border-[#C62828]/40 hover:bg-[#C62828]/10 hover:text-[#C62828] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C62828] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#94A3B8] dark:hover:border-[#C62828]/50 dark:hover:bg-[#C62828]/20 dark:hover:text-[#FCA5A5]"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -605,7 +605,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
           }
         />
 
-        <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-4 pb-20 lg:p-6 lg:pb-6">
+        <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-4 pb-24 lg:p-6 lg:pb-6">
           {children}
         </main>
       </div>

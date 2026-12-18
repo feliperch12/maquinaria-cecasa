@@ -464,10 +464,13 @@ export function InicioPage(): React.JSX.Element {
     <div className="flex min-w-0 flex-col gap-6 overflow-x-hidden font-sans">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#26292B] dark:text-[#F1F5F9]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#176180] dark:text-[#38BDF8]">
+            DIRECCIÓN DE MAQUINARIA · VISIÓN EJECUTIVA
+          </p>
+          <h1 className="mt-1 text-xl font-bold tracking-tight text-[#003557] sm:text-2xl dark:text-[#F1F5F9]">
             Resumen Ejecutivo
           </h1>
-          <p className="text-xs tabular-nums text-[#58595B] dark:text-[#94A3B8]">
+          <p className="mt-1 text-xs tabular-nums text-[#58595B] sm:text-sm dark:text-[#94A3B8]">
             Horizonte {horizon} · Del {formatShortDate(toIsoDateString(periodRange.start))} al{' '}
             {formatShortDate(toIsoDateString(periodRange.end))} · Corte al{' '}
             {formatShortDate(toIsoDateString(REFERENCE_CUTOFF_DATE))}
