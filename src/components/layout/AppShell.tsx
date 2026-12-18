@@ -230,6 +230,8 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
               currentAppId="maquinaria-cecasa"
               collapsed={collapsed}
               currentTheme={theme}
+              currentUserEmail={effectiveUser?.EMAIL}
+              isAdmin={Boolean(effectiveUser && getRolePermissions(effectiveUser.ROL).canImpersonate)}
             />
             {collapsed ? (
               <button

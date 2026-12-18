@@ -12,6 +12,7 @@ export interface EcosystemApp {
   icon: string;
   status: EcosystemAppStatus;
   accent: string;
+  allowedEmailHashes?: string[];
 }
 
 export interface EcosystemConfig {
