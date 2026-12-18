@@ -16,7 +16,8 @@ import {
   type ThemeMode,
 } from './theme/useCecasaTheme';
 
-export const DEFAULT_REGISTRY_URL = 'https://ecosistema-cecasa.vercel.app/apps.json';
+export const DEFAULT_REGISTRY_URL = '/apps.json';
+export const FALLBACK_REGISTRY_URL = 'https://ecosistema-cecasa.vercel.app/apps.json';
 export const ECOSYSTEM_CACHE_KEY = 'cecasa_ecosystem_apps_v1';
 export const ECOSYSTEM_CACHE_TTL_MS = 15 * 60 * 1000;
 
@@ -25,7 +26,7 @@ export const FALLBACK_APPS: EcosystemApp[] = [
     id: 'gestion-cecasa',
     name: 'Gestión CECASA',
     subtitle: 'Seguimiento Ejecutivo y Tareas',
-    url: 'https://gestion-cecasa.vercel.app',
+    url: '/gestion/',
     icon: 'CheckSquare',
     status: 'active',
     accent: '#176180',
@@ -46,7 +47,7 @@ export const FALLBACK_APPS: EcosystemApp[] = [
     id: 'imss-cecasa',
     name: 'IMSS CECASA',
     subtitle: 'Control SIROC y SUA',
-    url: 'https://imss-cecasa.vercel.app',
+    url: '/imss/',
     icon: 'ShieldCheck',
     status: 'active',
     accent: '#499443',
@@ -75,7 +76,7 @@ export const FALLBACK_APPS: EcosystemApp[] = [
     id: 'maquinaria-cecasa',
     name: 'Maquinaria CECASA',
     subtitle: 'Flotilla y Mantenimiento',
-    url: 'https://maquinaria-cecasa-topaz.vercel.app',
+    url: '/maquinaria/',
     icon: 'Truck',
     status: 'active',
     accent: '#003557',
@@ -212,27 +213,36 @@ export async function loadEcosystemConfig(
     return cached.data;
   }
 
-  try {
-    const response = await fetch(registryUrl, {
-      headers: {
-        Accept: 'application/json',
-      },
-    });
+  const candidateUrls =
+    registryUrl === DEFAULT_REGISTRY_URL
+      ? [registryUrl, FALLBACK_REGISTRY_URL]
+      : [registryUrl];
 
-    if (!response.ok) {
-      return cached ? cached.data : FALLBACK_ECOSYSTEM_CONFIG;
+  for (const candidateUrl of candidateUrls) {
+    try {
+      const response = await fetch(candidateUrl, {
+        headers: {
+          Accept: 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        continue;
+      }
+
+      const parsed: unknown = await response.json();
+      if (!isValidEcosystemConfig(parsed)) {
+        continue;
+      }
+
+      writeCachedPayload(registryUrl, parsed);
+      return parsed;
+    } catch {
+      // Intentar siguiente origen o respaldo.
     }
-
-    const parsed: unknown = await response.json();
-    if (!isValidEcosystemConfig(parsed)) {
-      return cached ? cached.data : FALLBACK_ECOSYSTEM_CONFIG;
-    }
-
-    writeCachedPayload(registryUrl, parsed);
-    return parsed;
-  } catch {
-    return cached ? cached.data : FALLBACK_ECOSYSTEM_CONFIG;
   }
+
+  return cached ? cached.data : FALLBACK_ECOSYSTEM_CONFIG;
 }
 
 export function renderEcosystemIcon(iconName: string, className = 'h-4 w-4'): React.JSX.Element {
@@ -550,6 +560,7 @@ export function AppSwitcher({
                   <a
                     role="menuitem"
                     href={buildAppUrlWithTheme(app.url, activeTheme)}
+                    target="_self"
                     onClick={() => setOpen(false)}
                     className="group flex items-center justify-between gap-2 rounded-lg border border-transparent px-2.5 py-2 transition-colors hover:border-[#003557]/12 hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:hover:border-[rgba(255,255,255,0.08)] dark:hover:bg-[#192234] dark:focus-visible:ring-[#1E7A9E]"
                   >

@@ -104,6 +104,16 @@ export function buildAppUrlWithTheme(targetUrl: string, theme?: ThemeMode): stri
 
   const resolvedTheme = theme ?? detectActiveTheme();
 
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    try {
+      const parsed = new URL(trimmed, 'https://cecasa.local');
+      parsed.searchParams.set(CECASA_THEME_QUERY_PARAM, resolvedTheme);
+      return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    } catch {
+      return targetUrl;
+    }
+  }
+
   try {
     const parsed = new URL(trimmed);
     parsed.searchParams.set(CECASA_THEME_QUERY_PARAM, resolvedTheme);
