@@ -649,7 +649,7 @@ export function InicioPage(): React.JSX.Element {
           ) : (
             <div className="mt-4 overflow-hidden rounded-xl border border-[rgba(0,53,87,0.12)] dark:border-[rgba(255,255,255,0.08)]">
               <div className="overflow-x-auto">
-                <table className="w-full table-fixed border-collapse text-left text-xs">
+                <table className="w-full min-w-[560px] table-fixed border-collapse text-left text-xs">
                   <thead className="bg-[#003557] text-white dark:bg-[#0F273B]">
                     <tr>
                       <th className="w-[24%] bg-[#003557] px-2 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">

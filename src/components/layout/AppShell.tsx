@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   BarChart3,
@@ -13,6 +13,7 @@ import {
   Plus,
   RefreshCw,
   Settings,
+  SlidersHorizontal,
   Sun,
   Truck,
 } from 'lucide-react';
@@ -38,6 +39,7 @@ import {
 } from '../../kit';
 import type { TipoUnidad } from '../../types';
 import { QuickActionModal } from '../modals';
+import { MobileBottomNav } from './MobileBottomNav';
 
 const SIDEBAR_COLLAPSED_STORAGE_KEY = 'cecasa_sidebar_collapsed';
 
@@ -125,6 +127,11 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
   const { pathname } = useLocation();
   const [collapsed, setCollapsed] = useState<boolean>(readInitialSidebarCollapsed);
   const [pinModalOpen, setPinModalOpen] = useState<boolean>(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    setMobileFiltersOpen(false);
+  }, [pathname]);
 
   const handleSetCollapsed = (next: boolean): void => {
     setCollapsed(next);
@@ -145,6 +152,14 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
     pathname === '/flotilla' ||
     pathname === '/tco' ||
     pathname === '/operacion';
+
+  const showMobileFilterToggle = showGlobalFilters || pathname === '/administracion';
+  const hasActiveMobileFilters =
+    globalSearch.trim().length > 0 || (showGlobalFilters && selectedTiposUnidad.length > 0);
+
+  const canImpersonate = Boolean(
+    authenticatedUser && getRolePermissions(authenticatedUser.ROL).canImpersonate,
+  );
 
   const connectionMode: ConnectionStatusMode = isSheetsMode
     ? sheetsReadOnly
@@ -170,10 +185,10 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
 
   return (
     <div className="flex h-screen overflow-hidden bg-[#F6F9FB] text-[#26292B] dark:bg-[#0B0F19] dark:text-[#F1F5F9]">
-      {/* SIDEBAR FIJA (240px / 72px) */}
+      {/* SIDEBAR FIJA DESKTOP (240px / 72px) */}
       <aside
         aria-label="Barra lateral de navegación"
-        className={`sticky top-0 flex h-screen shrink-0 flex-col justify-between border-r border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] transition-[width] duration-150 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826] ${
+        className={`sticky top-0 hidden h-screen shrink-0 flex-col justify-between border-r border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] transition-[width] duration-150 lg:flex dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826] ${
           collapsed ? 'w-[72px]' : 'w-60'
         }`}
       >
@@ -343,9 +358,79 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
 
       {/* CONTENEDOR PRINCIPAL */}
       <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
-        {/* TOPBAR FIJA (h-[68px]) */}
-        <header className="sticky top-0 z-30 flex h-[68px] shrink-0 items-center justify-between gap-2 border-b border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-4 lg:px-6 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]">
-          <div className="flex min-w-0 flex-1 items-center gap-2">
+        {/* TOPBAR FIJA */}
+        <header className="sticky top-0 z-30 flex h-[60px] shrink-0 items-center justify-between gap-2 border-b border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-3 lg:h-[68px] lg:px-6 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]">
+          {/* Barra móvil compacta (< lg) */}
+          <div className="flex min-w-0 flex-1 items-center justify-between gap-2 lg:hidden">
+            <div className="flex min-w-0 items-center gap-2">
+              <img
+                src={`${import.meta.env.BASE_URL}logo-cecasa-c.png`}
+                alt="CECASA"
+                className="h-7 w-7 shrink-0 object-contain"
+              />
+              <div className="min-w-0">
+                <p className="truncate text-[13px] font-semibold leading-tight text-[#003557] dark:text-[#F1F5F9]">
+                  Maquinaria
+                </p>
+                <div className="mt-0.5 flex items-center gap-1">
+                  <ConnectionStatusDot mode={connectionMode} />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              {showMobileFilterToggle ? (
+                <button
+                  type="button"
+                  onClick={() => setMobileFiltersOpen((prev) => !prev)}
+                  aria-expanded={mobileFiltersOpen}
+                  aria-label="Mostrar u ocultar filtros"
+                  className={`relative inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-[4px] border px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:focus-visible:ring-[#1E7A9E] ${
+                    mobileFiltersOpen || hasActiveMobileFilters
+                      ? 'border-[#003557] bg-[#EDF4F8] text-[#003557] dark:border-[#1E7A9E] dark:bg-[#192234] dark:text-[#F1F5F9]'
+                      : 'border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] text-[#003557] hover:bg-[#EDF4F8] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826]'
+                  }`}
+                >
+                  <SlidersHorizontal className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Filtros</span>
+                  {hasActiveMobileFilters ? (
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 rounded-full bg-[#176180] dark:bg-[#38BDF8]"
+                    />
+                  ) : null}
+                </button>
+              ) : null}
+
+              {!readOnly ? (
+                <button
+                  type="button"
+                  onClick={() => setQuickActionOpen(true)}
+                  className="inline-flex h-10 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-[4px] bg-[#003557] px-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#176180] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:bg-[#1E7A9E] dark:hover:bg-[#176180] dark:focus-visible:ring-[#1E7A9E]"
+                >
+                  <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Registrar</span>
+                </button>
+              ) : null}
+
+              <button
+                type="button"
+                onClick={() => void syncNow()}
+                disabled={isSyncing}
+                aria-label="Sincronizar información"
+                title="Sincronizar información"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] text-[#003557] transition-colors hover:bg-[#EDF4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] disabled:opacity-60 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826] dark:focus-visible:ring-[#1E7A9E]"
+              >
+                <RefreshCw
+                  className={`h-4 w-4 ${isSyncing ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+          </div>
+
+          {/* Barra desktop (>= lg) */}
+          <div className="hidden min-w-0 flex-1 items-center gap-2 lg:flex">
             <SearchInput
               value={globalSearch}
               onChange={setGlobalSearch}
@@ -397,7 +482,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
             ) : null}
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="hidden shrink-0 items-center gap-2 lg:flex">
             <ConnectionStatusDot mode={connectionMode} />
 
             <button
@@ -452,6 +537,60 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
           </div>
         </header>
 
+        {/* Panel colapsable de filtros globales en < lg */}
+        {mobileFiltersOpen && showMobileFilterToggle ? (
+          <div className="shrink-0 space-y-2.5 border-b border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] px-3 py-3 lg:hidden dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]">
+            <SearchInput
+              value={globalSearch}
+              onChange={setGlobalSearch}
+              placeholder="Buscar unidad o folio..."
+              ariaLabel="Buscador global"
+              className="w-full min-w-0"
+            />
+
+            {showGlobalFilters ? (
+              <>
+                <div
+                  role="group"
+                  aria-label="Horizonte temporal"
+                  className="grid grid-cols-5 gap-1 rounded-lg border border-[rgba(0,53,87,0.12)] bg-[#EDF4F8] p-1 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234]"
+                >
+                  {TIME_HORIZONS.map((h) => {
+                    const active = horizon === h;
+                    return (
+                      <button
+                        key={h}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setHorizon(h)}
+                        className={`flex h-10 items-center justify-center rounded-[4px] text-xs font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:focus-visible:ring-[#1E7A9E] ${
+                          active
+                            ? 'bg-[#003557] text-white dark:bg-[#1E7A9E] dark:text-white'
+                            : 'text-[#58595B] hover:text-[#26292B] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]'
+                        }`}
+                      >
+                        {h}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center justify-between gap-2">
+                  <MultiSelectFilter
+                    label="Tipo"
+                    ariaLabel="Filtrar por tipo de unidad"
+                    options={TIPO_UNIDAD_OPTIONS}
+                    selected={selectedTiposUnidad}
+                    onChange={setSelectedTiposUnidad}
+                    searchPlaceholder="Filtrar tipo..."
+                    className="w-full"
+                  />
+                </div>
+              </>
+            ) : null}
+          </div>
+        ) : null}
+
         <RolePreviewBanner
           impersonatedUser={impersonatedUser}
           privacyNotice={!permissions.canWrite ? 'Solo consulta' : undefined}
@@ -466,8 +605,26 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
           }
         />
 
-        <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-6">{children}</main>
+        <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-4 pb-20 lg:p-6 lg:pb-6">
+          {children}
+        </main>
       </div>
+
+      <MobileBottomNav
+        permissions={permissions}
+        effectiveUser={effectiveUser}
+        userInitials={userInitials}
+        impersonationAuthUser={impersonationAuthUser}
+        canImpersonate={canImpersonate}
+        users={data.usuarios}
+        impersonatedUserId={impersonatedUserId}
+        onSelectImpersonatedUser={setImpersonatedUserId}
+        theme={theme}
+        isDark={isDark}
+        onToggleTheme={toggleTheme}
+        onOpenChangePin={() => setPinModalOpen(true)}
+        onLogout={logout}
+      />
 
       <ChangePinModal
         open={pinModalOpen}

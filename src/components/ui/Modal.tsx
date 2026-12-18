@@ -94,7 +94,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Cerrar modal"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] text-[#58595B] transition-colors hover:bg-[#EDF4F8] hover:text-[#26292B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] dark:text-[#94A3B8] dark:hover:bg-[#192234] dark:hover:text-[#F1F5F9] dark:focus-visible:ring-[#1E7A9E]"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] text-[#58595B] transition-colors hover:bg-[#EDF4F8] hover:text-[#26292B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176180] sm:h-8 sm:w-8 dark:text-[#94A3B8] dark:hover:bg-[#192234] dark:hover:text-[#F1F5F9] dark:focus-visible:ring-[#1E7A9E]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

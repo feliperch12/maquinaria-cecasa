@@ -172,7 +172,7 @@ export function ChangePinModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-full max-w-md rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]"
+        className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl border border-[rgba(0,53,87,0.12)] bg-[#FFFFFF] dark:border-[rgba(255,255,255,0.08)] dark:bg-[#121826]"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[rgba(0,53,87,0.12)] px-6 py-4 dark:border-[rgba(255,255,255,0.08)]">
@@ -200,7 +200,7 @@ export function ChangePinModal({
             onClick={onClose}
             disabled={submitting}
             aria-label="Cerrar"
-            className="flex h-8 w-8 items-center justify-center rounded-[4px] text-[#58595B] transition-colors hover:bg-[#EDF4F8] hover:text-[#26292B] disabled:opacity-60 dark:text-[#94A3B8] dark:hover:bg-[#192234] dark:hover:text-[#F1F5F9]"
+            className="flex h-10 w-10 items-center justify-center rounded-[4px] text-[#58595B] transition-colors hover:bg-[#EDF4F8] hover:text-[#26292B] disabled:opacity-60 sm:h-8 sm:w-8 dark:text-[#94A3B8] dark:hover:bg-[#192234] dark:hover:text-[#F1F5F9]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -304,7 +304,7 @@ export function ChangePinModal({
                 type="button"
                 onClick={() => setShowDigits((prev) => !prev)}
                 disabled={submitting}
-                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-white px-2.5 text-xs font-medium text-[#26292B] transition-colors hover:bg-[#EDF4F8] disabled:opacity-60 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826]"
+                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-white px-2.5 text-xs font-medium text-[#26292B] transition-colors hover:bg-[#EDF4F8] disabled:opacity-60 sm:h-8 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826]"
               >
                 {showDigits ? (
                   <>
@@ -336,14 +336,14 @@ export function ChangePinModal({
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="h-9 rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-white px-4 text-xs font-semibold text-[#26292B] transition-colors hover:bg-[#EDF4F8] disabled:opacity-60 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826]"
+              className="h-10 rounded-[4px] border border-[rgba(0,53,87,0.12)] bg-white px-4 text-xs font-semibold text-[#26292B] transition-colors hover:bg-[#EDF4F8] disabled:opacity-60 sm:h-9 dark:border-[rgba(255,255,255,0.08)] dark:bg-[#192234] dark:text-[#F1F5F9] dark:hover:bg-[#121826]"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={isReadOnly || submitting}
-              className="inline-flex h-9 items-center justify-center gap-2 rounded-[4px] bg-[#003557] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#176180] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#1E7A9E] dark:hover:bg-[#176180]"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-[4px] bg-[#003557] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#176180] disabled:cursor-not-allowed disabled:opacity-60 sm:h-9 dark:bg-[#1E7A9E] dark:hover:bg-[#176180]"
             >
               {submitting ? (
                 <>

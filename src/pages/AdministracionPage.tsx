@@ -772,7 +772,7 @@ export function AdministracionPage(): React.JSX.Element {
                 />
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-left text-xs">
+                  <table className="w-full min-w-[680px] lg:min-w-0 border-collapse text-left text-xs">
                     <thead className="bg-[#003557] text-white dark:bg-[#0F273B]">
                       <tr>
                         <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-white dark:bg-[#0F273B]">Chofer</th>
@@ -1096,7 +1096,7 @@ export function AdministracionPage(): React.JSX.Element {
                 />
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-left text-xs">
+                  <table className="w-full min-w-[680px] lg:min-w-0 border-collapse text-left text-xs">
                     <thead className="bg-[#003557] text-white dark:bg-[#0F273B]">
                       <tr>
                         <th className="bg-[#003557] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]">Código</th>
@@ -1271,7 +1271,7 @@ export function AdministracionPage(): React.JSX.Element {
                 />
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full table-fixed border-collapse text-left text-xs">
+                  <table className="w-full min-w-[680px] lg:min-w-0 table-fixed border-collapse text-left text-xs">
                     <thead className="bg-[#003557] text-white dark:bg-[#0F273B]">
                       <tr>
                         <th className={`${selectedUsuarioDetail ? 'w-[44%]' : 'w-[22%]'} bg-[#003557] px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] whitespace-nowrap text-white dark:bg-[#0F273B]`}>Usuario</th>
