@@ -748,7 +748,7 @@ export function ReportesPage(): React.JSX.Element {
         <header className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-[#003557] pb-4">
           <div className="flex items-center gap-3">
             <img
-              src="/logo-cecasa.png"
+              src={`${import.meta.env.BASE_URL}logo-cecasa.png`}
               alt="CECASA"
               className="h-11 w-auto object-contain"
             />

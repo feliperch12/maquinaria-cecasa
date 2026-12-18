@@ -450,7 +450,7 @@ export function TabuladorTcoPage(): React.JSX.Element {
       <div className="hidden items-center justify-between border-b border-[#003557]/25 pb-4 print:flex">
         <div className="flex items-center gap-3">
           <img
-            src="/logo-cecasa.png"
+            src={`${import.meta.env.BASE_URL}logo-cecasa.png`}
             alt="CECASA"
             className="h-10 w-auto object-contain"
           />

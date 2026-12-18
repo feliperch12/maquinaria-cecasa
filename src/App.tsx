@@ -85,7 +85,7 @@ function AppRouterContent(): React.JSX.Element {
       onRetryLoad={syncNow}
       isAuthenticated={Boolean(authenticatedUser)}
     >
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>
         <RoleDefaultRouteSync />
         <AppShell>
           <Routes>

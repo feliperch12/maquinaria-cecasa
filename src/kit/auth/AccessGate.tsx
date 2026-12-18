@@ -65,7 +65,7 @@ type AccessInputMode = 'select' | 'email';
 export function AccessGate({
   appTitle,
   appSubtitle,
-  logoSrc = '/logo-cecasa-c.png',
+  logoSrc = `${import.meta.env.BASE_URL}logo-cecasa-c.png`,
   logoAlt = 'Logotipo CECASA',
   users,
   loading = false,

@@ -186,7 +186,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
           >
             {collapsed ? (
               <img
-                src="/logo-cecasa-c.png"
+                src={`${import.meta.env.BASE_URL}logo-cecasa-c.png`}
                 alt="CECASA"
                 className="h-8 w-8 shrink-0 object-contain"
               />
@@ -194,7 +194,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
               <>
                 <div className="flex min-w-0 items-center gap-2">
                   <img
-                    src="/logo-cecasa-c.png"
+                    src={`${import.meta.env.BASE_URL}logo-cecasa-c.png`}
                     alt="Logotipo CECASA"
                     className="h-7 w-7 shrink-0 object-contain"
                   />
